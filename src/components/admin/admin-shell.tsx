@@ -1,0 +1,94 @@
+"use client";
+
+import { ArrowLeft, Moon, Sun } from "lucide-react";
+import Link from "next/link";
+import { useTheme } from "next-themes";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { dashboardStyles } from "@/components/ui/glassy-dashboard-styles";
+
+// Form controls in the dashboard's glass style, built from its own --gd-* tokens.
+const formStyles = `
+.gdx-form { display: grid; gap: 12px; }
+.gdx-field { display: grid; gap: 5px; font-size: 11px; font-weight: 750; }
+.gdx-field input[type="text"], .gdx-field input[type="number"], .gdx-field textarea {
+  inline-size: 100%; border: 1px solid var(--gd-line); border-radius: 10px; background: var(--gd-inner);
+  padding: 9px 10px; font-size: 12px; font-weight: 550; min-block-size: 38px;
+}
+.gdx-field textarea { resize: vertical; min-block-size: 76px; }
+.gdx-field input:focus-visible, .gdx-field textarea:focus-visible { outline: 2px solid var(--gd-focus); outline-offset: 1px; }
+.gdx-field input[aria-invalid="true"], .gdx-field textarea[aria-invalid="true"] { border-color: var(--gd-coral); }
+.gdx-hint { color: var(--gd-muted); font-size: 10px; font-weight: 550; }
+.gdx-error { color: var(--gd-coral); font-size: 11px; font-weight: 700; }
+.gdx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gdx-check { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+.gdx-actions { display: flex; justify-content: flex-end; gap: 7px; margin-block-start: 4px; }
+.gdx-wide { max-inline-size: min(calc(100% - 26px), 640px); }
+.gdx-row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.gdx-row-actions .gd-secondary { min-block-size: 32px; padding: 4px 10px; }
+.gdx-name { font-weight: 750; }
+.gdx-sub { display: block; color: var(--gd-muted); font-size: 10px; font-weight: 550; }
+@media (max-width: 560px) { .gdx-grid { grid-template-columns: minmax(0, 1fr); } }
+`;
+
+export function AdminShell({ title, description, actions, children }: {
+  title: string;
+  description: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const theme = mounted && resolvedTheme === "dark" ? "dark" : "light";
+
+  return <div className="gd-app" data-theme={theme} style={{ "--gd-panel-frost": "12px" } as CSSProperties}>
+    <style>{dashboardStyles}</style>
+    <style>{formStyles}</style>
+    {/* eslint-disable-next-line @next/next/no-img-element -- fixed full-bleed decorative background from /public */}
+    <img className="gd-background" src="/images/admin-bg.svg" alt="" aria-hidden="true" />
+    <div className="gd-surround">
+      <header className="gd-top">
+        <div className="gd-brand"><span className="gd-logo" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="m5 22 7.4-16h3.2L23 22h-4l-5-11.4L9 22H5Z" fill="currentColor"/><path d="M10 18h8l1.4 3h-10.8l1.4-3Z" fill="currentColor"/></svg></span>
+          <div><strong>Plinth Admin</strong><small>Products</small></div></div>
+        <div />
+        <div className="gd-top-actions">
+          <Link href="/admin" className="gd-icon-button" aria-label="Back to dashboard" title="Back to dashboard"><ArrowLeft aria-hidden="true" /></Link>
+          <button type="button" className="gd-icon-button" aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+            {theme === "light" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+          </button>
+        </div>
+      </header>
+      <div className="gd-stage-wrap">
+        <main className="gd-stage">
+          <div className="gd-stage-scroll">
+            <header className="gd-view-head">
+              <div><h1>{title}</h1><p>{description}</p></div>
+              <div className="gd-view-actions">{actions}</div>
+            </header>
+            {children}
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>;
+}
+
+/** Native <dialog> styled with the dashboard's dialog classes. */
+export function AdminDialog({ title, wide, onClose, children }: {
+  title: string;
+  wide?: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const label = useId();
+  useEffect(() => { ref.current?.showModal(); }, []);
+  return <dialog className={wide ? "gd-dialog gdx-wide" : "gd-dialog"} ref={ref} aria-labelledby={label} onClose={onClose}
+    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <section className="gd-dialog-inner">
+      <header><h2 id={label}>{title}</h2></header>
+      {children}
+    </section>
+  </dialog>;
+}
