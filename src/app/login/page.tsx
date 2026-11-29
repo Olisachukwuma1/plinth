@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
-import { GoogleButton } from "@/components/auth/google-button";
 import { LoginForm } from "@/components/auth/login-form";
 import { auth } from "@/lib/auth";
 import { safeRedirect } from "@/lib/auth-guard";
@@ -35,7 +34,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
           Sign in failed. Please try again.
         </p>
       )}
-      <GoogleButton callbackUrl={callbackUrl} />
       <LoginForm callbackUrl={callbackUrl} />
     </AuthCard>
   );

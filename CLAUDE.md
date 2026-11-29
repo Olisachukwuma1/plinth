@@ -7,7 +7,7 @@ Portfolio ecommerce store: a produce marketplace where the admin posts produce l
 - Next.js 15 (App Router) with TypeScript in strict mode
 - Tailwind CSS and shadcn/ui
 - MongoDB with Mongoose
-- Auth.js (credentials and Google)
+- Auth.js (email and password credentials)
 - Stripe (test mode)
 - Zod for validation
 - Zustand for client state (cart)

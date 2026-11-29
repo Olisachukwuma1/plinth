@@ -25,7 +25,7 @@ _Placeholders: add images to `docs/screenshots/` and link them here._
 
 - **Catalogue:** server-rendered shop with search, category chips, sorting, pagination (all in the URL) and loading skeletons. Product pages with gallery, specs, stock state, related products, SEO metadata and structured data.
 - **Cart:** a Zustand cart that stores product IDs and quantities only. A drawer shows quantity controls and a free-shipping progress bar, and renders only values returned by the server.
-- **Accounts:** Auth.js v5 with email and password (bcrypt) and Google, JWT sessions carrying user id and role, a session-aware menu.
+- **Accounts:** Auth.js v5 with email and password (bcrypt), JWT sessions carrying user id and role, a session-aware menu.
 - **Checkout:** Stripe Checkout in test mode, priced from the database, with a pending order created first and marked paid by a signed webhook.
 - **Orders:** confirmation page and order history with status badges (pending, paid, shipped, cancelled).
 - **Admin:** a glass-style dashboard with real revenue, orders, refunds and status data, an order board where paid orders are marked shipped, and produce listing create, edit and delete.
@@ -71,7 +71,7 @@ Checkout flow: the cart sends IDs and quantities to `/api/checkout`, which reads
 - Next.js 15 (App Router) with TypeScript in strict mode
 - Tailwind CSS v4 and shadcn/ui
 - MongoDB with Mongoose (MongoDB Atlas)
-- Auth.js v5 (credentials with bcrypt, and Google)
+- Auth.js v5 (email and password with bcrypt)
 - Stripe Checkout (test mode)
 - Zod for validation, Zustand for the cart
 - Vitest for tests, GitHub Actions for CI, Vercel for hosting
@@ -85,8 +85,6 @@ Copy `.env.example` to `.env.local` and fill it in. Never commit real values.
 | `MONGODB_URI` | yes | MongoDB Atlas connection string |
 | `AUTH_SECRET` | yes | Signs session tokens (`npx auth secret`) |
 | `AUTH_TRUST_HOST` | no | Set to `true` behind a proxy (not needed on Vercel) |
-| `AUTH_GOOGLE_ID` | no | Google OAuth client ID. The Google button shows only when set |
-| `AUTH_GOOGLE_SECRET` | no | Google OAuth client secret |
 | `STRIPE_SECRET_KEY` | yes | Stripe **test** key (`sk_test_...`). Other keys are refused |
 | `STRIPE_WEBHOOK_SECRET` | yes | Webhook signing secret (`whsec_...`) |
 | `NEXT_PUBLIC_APP_URL` | yes | Public base URL, used for Stripe redirect URLs and metadata |
@@ -171,4 +169,4 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, test and build
 
 ## Deployment
 
-See [DEPLOY.md](DEPLOY.md) for the exact Vercel, Stripe and Google OAuth steps.
+See [DEPLOY.md](DEPLOY.md) for the exact Vercel and Stripe steps.

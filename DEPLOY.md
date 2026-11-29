@@ -7,7 +7,6 @@ Plinth runs on Vercel with MongoDB Atlas for the database and Stripe in **test m
 - A MongoDB Atlas cluster (the free M0 tier works). Create a database user, and under **Network Access** allow `0.0.0.0/0`, because Vercel does not use fixed IP addresses.
 - Your Atlas connection string must **include the database name**, for example `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/plinth?retryWrites=true&w=majority`. Without `/plinth` the data goes into a database called `test`.
 - A Stripe account with **Test mode** switched on. Get the test secret key (`sk_test_...`) under Developers, API keys.
-- Optional: a Google Cloud project, for Google sign-in.
 - Generate an auth secret: `npx auth secret`, and keep the value.
 
 ## 1. Push to GitHub
@@ -40,15 +39,14 @@ In **Environment Variables**, add these for **Production** (and Preview if you w
 | `STRIPE_SECRET_KEY` | `sk_test_...` (test key only, the app refuses anything else) |
 | `NEXT_PUBLIC_APP_URL` | `https://<domain>` (no trailing slash) |
 
-Add later, in steps 5 and 6:
+Add later, in step 5:
 
 | Name | Value |
 | --- | --- |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_...` from the Stripe webhook endpoint (step 5) |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | From Google Cloud (step 6) |
 | `IMAGE_HOST` | Optional hostname for remote product images, for example `images.example.com` |
 
-You do not need `AUTH_TRUST_HOST` on Vercel. Do not set `SEED_ADMIN_PASSWORD` here: it is only used when you run the seed from your machine (step 7).
+You do not need `AUTH_TRUST_HOST` on Vercel. Do not set `SEED_ADMIN_PASSWORD` here: it is only used when you run the seed from your machine (step 6).
 
 If you do not know the final domain yet, deploy once with the default `*.vercel.app` domain, then set `NEXT_PUBLIC_APP_URL` to it and redeploy.
 
@@ -79,23 +77,7 @@ Checkout will not work until you finish step 5.
 
 Each endpoint has its own secret. The secret printed by `stripe listen` is for local testing only and will not work in production.
 
-## 6. Add Google OAuth redirect URLs
-
-Skip this if you do not want Google sign-in. Email and password works without it.
-
-1. In [Google Cloud Console](https://console.cloud.google.com/), open **APIs & Services, OAuth consent screen** and configure it (External, add your email as a test user while in testing).
-2. Open **Credentials, Create credentials, OAuth client ID**, application type **Web application**.
-3. **Authorized JavaScript origins:**
-   - `https://<domain>`
-   - `http://localhost:3000` (for local development)
-4. **Authorized redirect URIs:**
-   - `https://<domain>/api/auth/callback/google`
-   - `http://localhost:3000/api/auth/callback/google`
-5. Copy the client ID and secret into Vercel as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, then **redeploy**.
-
-Google does not accept wildcard redirect URIs, so sign-in with Google works on the production domain only, not on preview deployments.
-
-## 7. Run the seed once against Atlas
+## 6. Run the seed once against Atlas
 
 Run this from your own machine. It writes the 12 produce listings and the demo admin (`admin@plinth.demo`) to the database named in your connection string.
 
@@ -121,7 +103,7 @@ Notes:
 - **Run it once.** Re-running resets the seeded listings (price, stock and so on) to their original values and overwrites the admin password, so it undoes any edits made to those listings in `/admin/products`.
 - Choose a password you are happy to share if the admin login is part of your public demo.
 
-## 8. Test checkout
+## 7. Test checkout
 
 1. Open `https://<domain>/shop`, create an account at `/register`, and add a product to the cart.
 2. Open the cart and press **Checkout**.
@@ -144,5 +126,4 @@ Notes:
 | Checkout sends you back to `localhost` | `NEXT_PUBLIC_APP_URL` is wrong or unset. Set it to `https://<domain>` and redeploy |
 | `/api/health` returns 503 | Atlas Network Access, wrong password, or a connection string without the database name |
 | Checkout fails with an `sk_test_` error | `STRIPE_SECRET_KEY` is a live key. Plinth only accepts test keys |
-| Google sign-in shows `redirect_uri_mismatch` | The redirect URI in Google Cloud does not match `https://<domain>/api/auth/callback/google` exactly |
 | Remote product image is rejected | Set `IMAGE_HOST` to that hostname (no `https://`) and redeploy |

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
-import { GoogleButton } from "@/components/auth/google-button";
 import { RegisterForm } from "@/components/auth/register-form";
 import { auth } from "@/lib/auth";
 import { safeRedirect } from "@/lib/auth-guard";
@@ -28,7 +27,6 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
         </>
       }
     >
-      <GoogleButton callbackUrl={callbackUrl} />
       <RegisterForm callbackUrl={callbackUrl} />
     </AuthCard>
   );

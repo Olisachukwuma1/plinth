@@ -72,10 +72,6 @@ export async function registerAction(_prev: AuthFormState, formData: FormData): 
   return {};
 }
 
-export async function googleSignInAction(formData: FormData) {
-  await signIn("google", { redirectTo: safeRedirect(formData.get("callbackUrl")) });
-}
-
 export async function signOutAction() {
   await signOut({ redirectTo: "/" });
 }
