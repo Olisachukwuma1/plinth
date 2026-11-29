@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { CartButton } from "./cart-button";
+import { UserMenu } from "./user-menu";
 
 const links = [
   { href: "/shop", label: "Shop" },
@@ -29,6 +30,7 @@ export function Navbar() {
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle />
+          <UserMenu />
           <CartButton />
         </div>
       </div>
