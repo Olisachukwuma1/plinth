@@ -33,10 +33,25 @@ export async function createCheckout(
     });
   }
 
+  // The server enforces the minimum order quantity, whatever the client sent.
+  const belowMinimum = cart.items
+    .filter((i) => i.belowMinimum)
+    .map((i) => ({ productId: i.productId, name: i.name, qty: i.qty, minOrderQty: i.minOrderQty }));
+  if (belowMinimum.length > 0) {
+    throw new CheckoutError(422, "Minimum order quantity not met", { belowMinimum });
+  }
+
   await connectDB();
   const order = await Order.create({
     user: user.id,
-    items: cart.items.map(({ productId, name, priceCents, qty }) => ({ productId, name, priceCents, qty })),
+    items: cart.items.map(({ productId, name, priceCents, qty, unit, unitLabel }) => ({
+      productId,
+      name,
+      priceCents,
+      qty,
+      unit,
+      unitLabel,
+    })),
     shippingCents: cart.shippingCents,
     totalCents: cart.totalCents,
     status: "pending",
@@ -48,7 +63,7 @@ export async function createCheckout(
       mode: "payment",
       line_items: cart.items.map((i) => ({
         quantity: i.qty,
-        price_data: { currency: "usd", unit_amount: i.priceCents, product_data: { name: i.name } },
+        price_data: { currency: "usd", unit_amount: i.priceCents, product_data: { name: `${i.name} (${i.unitLabel})` } },
       })),
       shipping_address_collection: { allowed_countries: ["US", "CA", "GB"] },
       shipping_options: [

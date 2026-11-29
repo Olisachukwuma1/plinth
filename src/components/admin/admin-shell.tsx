@@ -24,6 +24,15 @@ const formStyles = `
 .gdx-field input[aria-invalid="true"], .gdx-field textarea[aria-invalid="true"] { border-color: var(--gd-coral); }
 .gdx-hint { color: var(--gd-muted); font-size: 10px; font-weight: 550; }
 .gdx-error { color: var(--gd-coral); font-size: 11px; font-weight: 700; }
+.gdx-units { display: flex; flex-wrap: wrap; gap: 6px; }
+.gdx-unit { position: relative; }
+.gdx-unit input { position: absolute; opacity: 0; inset: 0; }
+.gdx-unit span { display: inline-flex; align-items: center; min-block-size: 36px; padding: 0 14px; border: 1px solid var(--gd-line); border-radius: 999px; background: var(--gd-inner); font-size: 12px; font-weight: 750; cursor: pointer; }
+.gdx-unit input:checked + span { background: var(--gd-primary); color: var(--gd-primary-ink); border-color: transparent; }
+.gdx-unit input:focus-visible + span { outline: 2px solid var(--gd-focus); outline-offset: 2px; }
+.gdx-field legend { padding: 0; margin-block-end: 5px; }
+.gdx-field input[type="date"] { inline-size: 100%; border: 1px solid var(--gd-line); border-radius: 10px; background: var(--gd-inner); padding: 9px 10px; font-size: 12px; font-weight: 550; min-block-size: 38px; }
+.gdx-field input[type="date"][aria-invalid="true"] { border-color: var(--gd-coral); }
 .gdx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .gdx-check { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
 .gdx-actions { display: flex; justify-content: flex-end; gap: 7px; margin-block-start: 4px; }

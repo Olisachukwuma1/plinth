@@ -1,5 +1,5 @@
 import { type InferSchemaType, type Model, Schema, model, models } from "mongoose";
-import { ORDER_STATUSES } from "@/types";
+import { ORDER_STATUSES, PRODUCE_UNITS } from "@/types";
 
 const orderItemSchema = new Schema(
   {
@@ -7,6 +7,9 @@ const orderItemSchema = new Schema(
     name: { type: String, required: true },
     priceCents: { type: Number, required: true, min: 0, validate: Number.isInteger },
     qty: { type: Number, required: true, min: 1, validate: Number.isInteger },
+    // Snapshot of how the item was sold (optional: older orders do not have it).
+    unit: { type: String, enum: PRODUCE_UNITS },
+    unitLabel: String,
   },
   { _id: false },
 );

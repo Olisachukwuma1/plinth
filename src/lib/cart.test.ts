@@ -14,13 +14,17 @@ const ID_A = "64b64c9a1f0a4d3e5c8e1a01";
 const ID_B = "64b64c9a1f0a4d3e5c8e1a02";
 const ID_C = "64b64c9a1f0a4d3e5c8e1a03";
 
-const product = (id: string, priceCents: number, stock: number) => ({
+const product = (id: string, priceCents: number, stock: number, extra: Record<string, unknown> = {}) => ({
   _id: { toString: () => id },
   slug: `product-${id.slice(-2)}`,
   name: `Product ${id.slice(-2)}`,
   priceCents,
   stock,
   images: ["/images/placeholder.svg"],
+  unit: "crate",
+  unitLabel: "6 kg crate",
+  minOrderQty: 1,
+  ...extra,
 });
 
 describe("cart validation", () => {
@@ -68,6 +72,49 @@ describe("cart validation", () => {
       { productId: ID_C, reason: "not_found" },
     ]);
     expect(cart.totalCents).toBe(0);
+  });
+
+  describe("minimum order quantity", () => {
+    it("flags a line below the minimum and blocks checkout", async () => {
+      find.mockResolvedValue([product(ID_A, 1000, 50, { minOrderQty: 5 })]);
+      const cart = await validateCart([{ productId: ID_A, qty: 3 }]);
+
+      expect(cart.items[0].minOrderQty).toBe(5);
+      expect(cart.items[0].belowMinimum).toBe(true);
+      expect(cart.canCheckout).toBe(false);
+    });
+
+    it("accepts a line at or above the minimum", async () => {
+      find.mockResolvedValue([product(ID_A, 1000, 50, { minOrderQty: 5 })]);
+      const atMin = await validateCart([{ productId: ID_A, qty: 5 }]);
+      const above = await validateCart([{ productId: ID_A, qty: 8 }]);
+
+      expect(atMin.items[0].belowMinimum).toBe(false);
+      expect(atMin.canCheckout).toBe(true);
+      expect(above.canCheckout).toBe(true);
+    });
+
+    it("blocks checkout if any one line is below its minimum", async () => {
+      find.mockResolvedValue([product(ID_A, 1000, 50, { minOrderQty: 1 }), product(ID_B, 500, 50, { minOrderQty: 3 })]);
+      const cart = await validateCart([
+        { productId: ID_A, qty: 1 },
+        { productId: ID_B, qty: 2 },
+      ]);
+      expect(cart.canCheckout).toBe(false);
+    });
+
+    it("treats a listing as unavailable when stock is below its minimum", async () => {
+      find.mockResolvedValue([product(ID_A, 1000, 3, { minOrderQty: 5 })]);
+      const cart = await validateCart([{ productId: ID_A, qty: 5 }]);
+      expect(cart.items).toEqual([]);
+      expect(cart.unavailable).toEqual([{ productId: ID_A, reason: "out_of_stock" }]);
+    });
+
+    it("defaults to a minimum of 1 for older listings without the new fields", async () => {
+      find.mockResolvedValue([product(ID_A, 1000, 10, { minOrderQty: undefined, unit: undefined, unitLabel: undefined })]);
+      const cart = await validateCart([{ productId: ID_A, qty: 1 }]);
+      expect(cart.items[0]).toMatchObject({ minOrderQty: 1, unit: "kg", belowMinimum: false });
+    });
   });
 
   it("does not query the database for an empty cart", async () => {

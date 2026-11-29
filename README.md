@@ -23,7 +23,8 @@ _Placeholders: add images to `docs/screenshots/` and link them here._
 
 ## Features
 
-- **Catalogue:** server-rendered shop with search, category chips, sorting, pagination (all in the URL) and loading skeletons. Product pages with gallery, specs, stock state, related products, SEO metadata and structured data.
+- **Produce listings:** each listing has a unit (kg, bag, crate, bunch or piece) and a unit label such as "50 kg bag", an origin, a harvest date, an organic flag, an in-season flag and a minimum order quantity. Prices are per unit and stock counts units.
+- **Catalogue:** server-rendered shop with search, category chips, sorting, Organic and In season filters, pagination (all in the URL) and loading skeletons. Product pages with gallery, specs, stock state, related products, SEO metadata and structured data.
 - **Cart:** a Zustand cart that stores product IDs and quantities only. A drawer shows quantity controls and a free-shipping progress bar, and renders only values returned by the server.
 - **Accounts:** Auth.js v5 with email and password (bcrypt), JWT sessions carrying user id and role, a session-aware menu.
 - **Checkout:** Stripe Checkout in test mode, priced from the database, with a pending order created first and marked paid by a signed webhook.
@@ -98,7 +99,7 @@ Requirements: Node 22.12 or newer, and a MongoDB Atlas cluster (the webhook uses
 ```bash
 npm install
 cp .env.example .env.local     # fill in the values
-npm run seed                   # 12 produce listings and the demo admin
+npm run seed                   # 14 produce listings and the demo admin
 npm run dev                    # http://localhost:3000
 ```
 
@@ -134,6 +135,16 @@ Use any future expiry, any 3-digit CVC and any postal code.
 | `4000 0025 0000 3155` | Requires 3D Secure authentication |
 | `4000 0000 0000 9995` | Declined (insufficient funds) |
 
+### Re-seeding
+
+`npm run seed` is safe to run again, but it is not a no-op. Read this before running it against a database that has real edits:
+
+- It **upserts the 14 seeded listings by slug**, so any change you made to those listings in `/admin/products` (price, stock, harvest date and so on) is reset. Listings you created yourself, with other slugs, are never touched.
+- It re-dates the harvest of each seeded listing to 0 to 9 days before the day you run it, so the demo always looks fresh.
+- It **deletes the earlier sample listings** from before the produce rebrand, by slug, and nothing else.
+- It resets the demo admin's password to the current `SEED_ADMIN_PASSWORD`.
+- It never touches orders or other users.
+
 ### Demo admin login
 
 After `npm run seed`:
@@ -162,6 +173,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, test and build
 **Webhooks are idempotent.** Stripe delivers events at least once, so the same event can arrive more than once. The handler verifies the signature against the raw body, then updates the order only if it is still `pending`, in the same transaction that decrements stock. A replay matches nothing and changes nothing. It also checks that the charged amount equals the order total. Failures return a 5xx so Stripe retries safely.
 
 **Roles are checked on the server.** Middleware gates `/account` and `/admin`, but it only runs a quick token check. Every protected page, route and server action re-checks authentication itself. Admin actions re-read the role from the database rather than trusting the JWT, so a demoted admin loses access immediately, and hiding a button is never treated as security.
+
+**Minimum order quantities are enforced on the server.** Some listings (wholesale bags, bulk roots) have a minimum order. The cart UI starts at the minimum, but the UI is only a convenience: `/api/cart/validate` flags any line below its minimum and turns `canCheckout` off, and `/api/checkout` rejects the request with a 422 before an order or Stripe session is created.
 
 **Flat demo shipping.** Shipping is $8.00 below $120 and free at or above it. It is defined in one place (`src/lib/shipping.ts`) and used by the server and the cart UI.
 

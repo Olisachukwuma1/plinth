@@ -29,13 +29,15 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
 }
 
 export function ShopFilters({ query, categories }: { query: ProductListQuery; categories: string[] }) {
-  const base = { q: query.q, category: query.category, sort: query.sort, page: 1 };
+  const base = { q: query.q, category: query.category, sort: query.sort, organic: query.organic, inSeason: query.inSeason, page: 1 };
   return (
     <div className="space-y-4">
       {/* Plain GET form: works without JavaScript and keeps filters in the URL. */}
       <form action="/shop" role="search" className="flex max-w-md gap-2">
         {query.category && <input type="hidden" name="category" value={query.category} />}
         {query.sort !== "featured" && <input type="hidden" name="sort" value={query.sort} />}
+        {query.organic && <input type="hidden" name="organic" value="true" />}
+        {query.inSeason && <input type="hidden" name="inSeason" value="true" />}
         <Input type="search" name="q" defaultValue={query.q} placeholder="Search produce" aria-label="Search produce" />
         <Button type="submit">Search</Button>
       </form>
@@ -49,6 +51,15 @@ export function ShopFilters({ query, categories }: { query: ProductListQuery; ca
             {c}
           </Chip>
         ))}
+      </nav>
+
+      <nav aria-label="Produce filters" className="flex flex-wrap gap-2">
+        <Chip href={shopHref(base, { organic: query.organic ? undefined : "true" })} active={!!query.organic}>
+          Organic
+        </Chip>
+        <Chip href={shopHref(base, { inSeason: query.inSeason ? undefined : "true" })} active={!!query.inSeason}>
+          In season
+        </Chip>
       </nav>
 
       <nav aria-label="Sort" className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">

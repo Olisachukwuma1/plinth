@@ -25,6 +25,11 @@ export function CheckoutButton({ disabled, onConflict }: { disabled: boolean; on
         router.push(`/login?callbackUrl=${encodeURIComponent("/shop")}`);
         return;
       }
+      if (res.status === 422) {
+        setError("Some items are below the minimum order quantity. Please adjust them in your cart.");
+        onConflict();
+        return;
+      }
       if (res.status === 409) {
         setError("Some items changed, so we refreshed your cart. Please review it.");
         onConflict();

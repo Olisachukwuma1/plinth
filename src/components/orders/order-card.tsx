@@ -18,7 +18,7 @@ export function OrderCard({ order }: { order: OrderDTO }) {
         {order.items.map((i) => (
           <li key={i.productId} className="flex justify-between gap-4">
             <span className="truncate">
-              {i.qty} x {i.name}
+              {i.qty} x {i.name}{i.unitLabel ? ` (${i.unitLabel})` : ""}
             </span>
             <span>{formatPrice(i.priceCents * i.qty)}</span>
           </li>

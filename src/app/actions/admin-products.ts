@@ -36,6 +36,13 @@ function parseForm(formData: FormData) {
     stock: text(formData, "stock"),
     rating: text(formData, "rating") || "0",
     featured: formData.get("featured") === "on",
+    unit: text(formData, "unit"),
+    unitLabel: text(formData, "unitLabel"),
+    origin: text(formData, "origin"),
+    harvestDate: text(formData, "harvestDate"),
+    organic: formData.get("organic") === "on",
+    inSeason: formData.get("inSeason") === "on",
+    minOrderQty: text(formData, "minOrderQty") || "1",
     images: text(formData, "images"),
     specs: text(formData, "specs"),
   });

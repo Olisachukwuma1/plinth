@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CATEGORIES } from "@/lib/categories";
+import { PRODUCE_UNITS } from "@/types";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Images must already live in /public: uploads are never written to disk.
@@ -58,6 +59,28 @@ export const productFormSchema = z.object({
   stock: z.coerce.number("Enter a whole number").int("Enter a whole number").min(0, "Stock cannot be negative").max(100_000),
   rating: z.coerce.number("Enter a rating from 0 to 5").min(0, "Rating is 0 to 5").max(5, "Rating is 0 to 5"),
   featured: z.boolean(),
+  unit: z.enum(PRODUCE_UNITS, "Choose how it is sold"),
+  unitLabel: z.string().trim().min(1, "Describe the unit, for example 50 kg bag").max(60, "Unit label is too long"),
+  origin: z.string().trim().min(2, "Enter the farm or region").max(80, "Origin is too long"),
+  harvestDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a harvest date")
+    .transform((v, ctx) => {
+      const date = new Date(`${v}T00:00:00.000Z`);
+      if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== v) {
+        ctx.issues.push({ code: "custom", message: "Pick a valid date", input: v });
+        return z.NEVER;
+      }
+      if (date.getTime() > Date.now()) {
+        ctx.issues.push({ code: "custom", message: "Harvest date cannot be in the future", input: v });
+        return z.NEVER;
+      }
+      return date;
+    }),
+  organic: z.boolean(),
+  inSeason: z.boolean(),
+  minOrderQty: z.coerce.number("Enter a whole number").int("Enter a whole number").min(1, "Minimum is 1").max(10_000),
   images: z
     .string()
     .transform(lines)

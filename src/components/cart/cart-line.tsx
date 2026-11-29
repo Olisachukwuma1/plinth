@@ -26,7 +26,8 @@ export function CartLine({ item, busy, onNavigate }: { item: ValidatedCartItem; 
           </Link>
           <p className="font-medium">{formatPrice(item.lineTotalCents)}</p>
         </div>
-        <p className="text-muted-foreground text-sm">{formatPrice(item.priceCents)} each</p>
+        <p className="text-muted-foreground text-sm">{formatPrice(item.priceCents)} / {item.unit} · {item.unitLabel}</p>
+        {item.belowMinimum && <p className="text-destructive text-xs">Minimum order is {item.minOrderQty}</p>}
         {item.adjusted && <p className="text-primary text-xs">Only {item.stock} available</p>}
         <div className="mt-auto flex items-center justify-between pt-2">
           <div className="flex items-center rounded-lg border" role="group" aria-label={`Quantity for ${item.name}`}>
@@ -34,7 +35,7 @@ export function CartLine({ item, busy, onNavigate }: { item: ValidatedCartItem; 
               variant="ghost"
               size="icon-sm"
               aria-label="Decrease quantity"
-              disabled={busy || item.qty <= 1}
+              disabled={busy || item.qty <= item.minOrderQty}
               onClick={() => setQty(item.productId, item.qty - 1)}
             >
               <Minus />

@@ -3,6 +3,10 @@ export type UserRole = "user" | "admin";
 export const ORDER_STATUSES = ["pending", "paid", "shipped", "cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+/** How a listing is sold. Price is per one unit, and stock counts units. */
+export const PRODUCE_UNITS = ["kg", "bag", "crate", "bunch", "piece"] as const;
+export type ProduceUnit = (typeof PRODUCE_UNITS)[number];
+
 export interface ProductSpec {
   label: string;
   value: string;
@@ -24,6 +28,9 @@ export interface OrderItem {
   /** Price per unit in integer cents, snapshotted at purchase time. */
   priceCents: number;
   qty: number;
+  /** Unit and its label (for example "50 kg bag") as sold, snapshotted at purchase time. */
+  unit?: ProduceUnit;
+  unitLabel?: string;
 }
 
 /** Plain, serialisable product shape returned by the API and used by pages. */
@@ -39,6 +46,14 @@ export interface ProductDTO {
   rating: number;
   featured: boolean;
   specs: ProductSpec[];
+  unit: ProduceUnit;
+  unitLabel: string;
+  origin: string;
+  /** ISO date string, or null when unknown. */
+  harvestDate: string | null;
+  organic: boolean;
+  minOrderQty: number;
+  inSeason: boolean;
 }
 
 export interface Paginated<T> {
@@ -62,6 +77,11 @@ export interface ValidatedCartItem {
   stock: number;
   /** True when the requested quantity was reduced to the available stock. */
   adjusted: boolean;
+  unit: ProduceUnit;
+  unitLabel: string;
+  minOrderQty: number;
+  /** True when qty is below minOrderQty. The server refuses to check out such a cart. */
+  belowMinimum: boolean;
 }
 
 export interface UnavailableCartItem {
@@ -79,6 +99,8 @@ export interface ValidatedCart {
   freeShippingThresholdCents: number;
   freeShippingRemainingCents: number;
   qualifiesForFreeShipping: boolean;
+  /** False when the cart is empty or any line is below its minimum order quantity. */
+  canCheckout: boolean;
 }
 
 export interface OrderDTO {

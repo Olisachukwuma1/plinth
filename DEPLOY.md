@@ -79,7 +79,7 @@ Each endpoint has its own secret. The secret printed by `stripe listen` is for l
 
 ## 6. Run the seed once against Atlas
 
-Run this from your own machine. It writes the 12 produce listings and the demo admin (`admin@plinth.demo`) to the database named in your connection string.
+Run this from your own machine. It writes the 14 produce listings and the demo admin (`admin@plinth.demo`) to the database named in your connection string.
 
 ```bash
 # macOS, Linux, Git Bash
@@ -95,7 +95,7 @@ $env:SEED_ADMIN_PASSWORD = "choose-a-password"
 npm run seed
 ```
 
-Expected output: `Seeded 12 listings (removed N old samples) and the demo admin (admin@plinth.demo).` The seed also deletes the earlier sample listings from before the rebrand, by slug.
+Expected output: `Seeded 14 listings (removed N old samples) and the demo admin (admin@plinth.demo).` The seed also deletes the earlier sample listings from before the rebrand, by slug.
 
 Notes:
 

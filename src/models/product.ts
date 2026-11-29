@@ -5,6 +5,8 @@ const specSchema = new Schema(
   { _id: false },
 );
 
+import { PRODUCE_UNITS } from "@/types";
+
 const productSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -18,11 +20,20 @@ const productSchema = new Schema(
     rating: { type: Number, min: 0, max: 5, default: 0 },
     featured: { type: Boolean, default: false },
     specs: { type: [specSchema], default: [] },
+    // Produce fields. Price is per one `unit`; stock counts units.
+    unit: { type: String, enum: PRODUCE_UNITS, required: true, default: "kg" },
+    unitLabel: { type: String, required: true, trim: true, default: "1 kg" },
+    origin: { type: String, trim: true, default: "" },
+    harvestDate: { type: Date, default: null },
+    organic: { type: Boolean, default: false },
+    minOrderQty: { type: Number, min: 1, default: 1, validate: Number.isInteger },
+    inSeason: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
 
 productSchema.index({ name: "text", description: "text" });
+productSchema.index({ organic: 1, inSeason: 1 });
 
 export type ProductDoc = InferSchemaType<typeof productSchema>;
 

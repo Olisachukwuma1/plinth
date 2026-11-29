@@ -10,6 +10,8 @@ export const productListQuerySchema = z.object({
   q: z.preprocess(blankToUndefined, z.string().trim().max(100).optional()),
   category: z.preprocess(blankToUndefined, z.string().trim().max(50).optional()),
   sort: z.preprocess(blankToUndefined, z.enum(SORT_OPTIONS).default("featured")),
+  organic: z.preprocess(blankToUndefined, z.enum(["true"]).optional()),
+  inSeason: z.preprocess(blankToUndefined, z.enum(["true"]).optional()),
   page: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).max(10_000).default(1)),
   limit: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).max(48).default(12)),
 });

@@ -52,12 +52,12 @@ export function ProductAdmin({ products }: { products: ProductDTO[] }) {
       </header>
       <div className="gd-table-scroll">
         <table>
-          <thead><tr><th scope="col">Listing</th><th scope="col">Category</th><th scope="col">Price</th><th scope="col">Stock</th><th scope="col"><span className="gd-sr">Actions</span></th></tr></thead>
+          <thead><tr><th scope="col">Listing</th><th scope="col">Category</th><th scope="col">Price / unit</th><th scope="col">Stock</th><th scope="col"><span className="gd-sr">Actions</span></th></tr></thead>
           <tbody>
             {shown.map((p) => <tr key={p.id}>
-              <td><span className="gdx-name">{p.name}</span><span className="gdx-sub">/{p.slug}{p.featured ? " · featured" : ""}</span></td>
+              <td><span className="gdx-name">{p.name}</span><span className="gdx-sub">/{p.slug}{p.featured ? " · featured" : ""}{p.origin ? ` · ${p.origin}` : ""}</span></td>
               <td>{p.category}</td>
-              <td>{formatPrice(p.priceCents)}</td>
+              <td>{formatPrice(p.priceCents)} / {p.unit}</td>
               <td><span className="gd-status" data-state={p.stock === 0 ? "coral" : p.stock <= LOW_STOCK ? undefined : "teal"}><i aria-hidden="true" />{p.stock === 0 ? "Out of stock" : p.stock}</span></td>
               <td><div className="gdx-row-actions">
                 <button type="button" className="gd-secondary" onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>Edit</button>

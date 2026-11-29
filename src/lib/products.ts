@@ -2,9 +2,9 @@ import type { SortOrder } from "mongoose";
 import { connectDB } from "@/lib/db";
 import type { ProductListQuery, SortOption } from "@/lib/validators/product";
 import { Product } from "@/models/product";
-import type { Paginated, ProductDTO } from "@/types";
+import type { Paginated, ProduceUnit, ProductDTO } from "@/types";
 
-type ProductLean = {
+export type ProductLean = {
   _id: { toString(): string };
   name: string;
   slug: string;
@@ -16,9 +16,16 @@ type ProductLean = {
   rating?: number | null;
   featured?: boolean | null;
   specs: { label: string; value: string }[];
+  unit?: ProduceUnit | null;
+  unitLabel?: string | null;
+  origin?: string | null;
+  harvestDate?: Date | null;
+  organic?: boolean | null;
+  minOrderQty?: number | null;
+  inSeason?: boolean | null;
 };
 
-function toDTO(p: ProductLean): ProductDTO {
+export function toDTO(p: ProductLean): ProductDTO {
   return {
     id: p._id.toString(),
     name: p.name,
@@ -31,6 +38,13 @@ function toDTO(p: ProductLean): ProductDTO {
     rating: p.rating ?? 0,
     featured: p.featured ?? false,
     specs: p.specs.map((s) => ({ label: s.label, value: s.value })),
+    unit: p.unit ?? "kg",
+    unitLabel: p.unitLabel ?? "1 kg",
+    origin: p.origin ?? "",
+    harvestDate: p.harvestDate ? p.harvestDate.toISOString() : null,
+    organic: p.organic ?? false,
+    minOrderQty: p.minOrderQty ?? 1,
+    inSeason: p.inSeason ?? true,
   };
 }
 
@@ -46,10 +60,12 @@ const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export async function listProducts(query: ProductListQuery): Promise<Paginated<ProductDTO>> {
   await connectDB();
-  const { q, category, sort, page, limit } = query;
+  const { q, category, sort, page, limit, organic, inSeason } = query;
 
   const filter: Record<string, unknown> = {};
   if (category) filter.category = category;
+  if (organic) filter.organic = true;
+  if (inSeason) filter.inSeason = true;
   if (q) {
     // Case-insensitive substring match so partial words work ("walnu"). Input is escaped.
     const re = new RegExp(escapeRegex(q), "i");

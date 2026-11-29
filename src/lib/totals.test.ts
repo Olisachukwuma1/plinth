@@ -43,6 +43,17 @@ describe("computeTotals", () => {
     expect(t.totalCents).toBe(13_000);
   });
 
+  it("prices produce per unit, whatever the unit is", () => {
+    // 2 crates at $18.00 (the minimum order) plus 3 bunches at $2.50
+    const t = computeTotals([
+      { priceCents: 1800, qty: 2 },
+      { priceCents: 250, qty: 3 },
+    ]);
+    expect(t.subtotalCents).toBe(4350);
+    expect(t.itemCount).toBe(5);
+    expect(t.totalCents).toBe(4350 + SHIPPING_FLAT_CENTS);
+  });
+
   it("charges nothing for an empty cart", () => {
     const t = computeTotals([]);
     expect(t).toMatchObject({ subtotalCents: 0, shippingCents: 0, totalCents: 0, itemCount: 0 });

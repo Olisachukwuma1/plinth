@@ -81,7 +81,7 @@ export function CartDrawer({ open, onOpenChange }: { open: boolean; onOpenChange
               </div>
             </dl>
             <p className="text-muted-foreground text-xs">Demo store, Stripe test mode, no real orders.</p>
-            <CheckoutButton disabled={busy || cart.items.length === 0} onConflict={retry} />
+            <CheckoutButton disabled={busy || !cart.canCheckout} onConflict={retry} />
           </SheetFooter>
         )}
       </SheetContent>

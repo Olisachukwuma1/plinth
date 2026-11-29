@@ -1,6 +1,6 @@
 import { connectDB } from "@/lib/db";
 import { Order } from "@/models/order";
-import type { OrderDTO, OrderStatus } from "@/types";
+import type { OrderDTO, OrderItem, OrderStatus } from "@/types";
 
 type OrderLean = {
   _id: { toString(): string };
@@ -8,7 +8,7 @@ type OrderLean = {
   totalCents: number;
   shippingCents?: number | null;
   createdAt: Date;
-  items: { productId: { toString(): string }; name: string; priceCents: number; qty: number }[];
+  items: { productId: { toString(): string }; name: string; priceCents: number; qty: number; unit?: OrderItem["unit"] | null; unitLabel?: string | null }[];
 };
 
 function toDTO(o: OrderLean): OrderDTO {
@@ -23,6 +23,8 @@ function toDTO(o: OrderLean): OrderDTO {
       name: i.name,
       priceCents: i.priceCents,
       qty: i.qty,
+      unit: i.unit ?? undefined,
+      unitLabel: i.unitLabel ?? undefined,
     })),
   };
 }
