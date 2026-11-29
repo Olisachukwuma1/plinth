@@ -1,20 +1,20 @@
-import { ShoppingBag } from "lucide-react";
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+"use client";
 
-// Placeholder: the count will come from the Zustand cart store later.
-export function CartButton({ count = 0 }: { count?: number }) {
+import { ShoppingBag } from "lucide-react";
+import { useState } from "react";
+import { CartDrawer } from "@/components/cart/cart-drawer";
+import { Button } from "@/components/ui/button";
+import { CartCount } from "./cart-count";
+
+export function CartButton() {
+  const [open, setOpen] = useState(false);
   return (
-    <Link
-      href="/cart"
-      aria-label={`Cart, ${count} items`}
-      className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative")}
-    >
-      <ShoppingBag />
-      <span className="bg-primary text-primary-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium">
-        {count}
-      </span>
-    </Link>
+    <>
+      <Button variant="ghost" size="icon" className="relative" aria-label="Open cart" onClick={() => setOpen(true)}>
+        <ShoppingBag />
+        <CartCount />
+      </Button>
+      <CartDrawer open={open} onOpenChange={setOpen} />
+    </>
   );
 }
