@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/site";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { CartButton } from "./cart-button";
 import { UserMenu } from "./user-menu";
@@ -14,7 +15,7 @@ export function Navbar() {
       <div className="mx-auto flex h-(--navbar-height) max-w-(--container-max) items-center justify-between px-(--space-gutter)">
         <div className="flex items-center gap-8">
           <Link href="/" className="font-heading text-xl font-semibold tracking-tight">
-            Plinth
+            {SITE_NAME}
           </Link>
           <nav aria-label="Main" className="flex items-center gap-6 text-sm">
             {links.map((l) => (

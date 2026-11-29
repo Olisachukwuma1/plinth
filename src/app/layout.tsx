@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { DESCRIPTION, SITE_NAME, TAGLINE } from "@/lib/site";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -20,8 +21,9 @@ const instrumentSans = Instrument_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "Plinth", template: "%s | Plinth" },
-  description: "Desk objects. A demo store: Stripe test mode, no real orders.",
+  title: { default: `${SITE_NAME}: ${TAGLINE}`, template: `%s | ${SITE_NAME}` },
+  description: DESCRIPTION,
+  openGraph: { siteName: SITE_NAME, title: SITE_NAME, description: DESCRIPTION, type: "website" },
 };
 
 export default function RootLayout({

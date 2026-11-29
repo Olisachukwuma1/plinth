@@ -80,12 +80,6 @@ export async function getProductBySlug(slug: string): Promise<ProductDTO | null>
   return doc ? toDTO(doc) : null;
 }
 
-export async function getCategories(): Promise<string[]> {
-  await connectDB();
-  const categories = await Product.distinct("category");
-  return (categories as string[]).sort((a, b) => a.localeCompare(b));
-}
-
 /** Same-category products first, topped up with the best-rated others. */
 export async function getRelatedProducts(product: ProductDTO, count = 4): Promise<ProductDTO[]> {
   await connectDB();

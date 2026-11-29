@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CATEGORIES } from "@/lib/categories";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Images must already live in /public: uploads are never written to disk.
@@ -53,14 +54,14 @@ export const productFormSchema = z.object({
     .trim()
     .regex(/^\d{1,6}(\.\d{1,2})?$/, "Enter a price like 24.99")
     .transform(dollarsToCents),
-  category: z.string().trim().min(2, "Category is required").max(50, "Category is too long"),
+  category: z.enum(CATEGORIES, "Choose a category"),
   stock: z.coerce.number("Enter a whole number").int("Enter a whole number").min(0, "Stock cannot be negative").max(100_000),
   rating: z.coerce.number("Enter a rating from 0 to 5").min(0, "Rating is 0 to 5").max(5, "Rating is 0 to 5"),
   featured: z.boolean(),
   images: z
     .string()
     .transform(lines)
-    .pipe(z.array(z.string().refine(isAllowedImage, "Use a /public path such as /images/lamp.svg, or an https URL on the configured IMAGE_HOST")).max(8, "At most 8 images")),
+    .pipe(z.array(z.string().refine(isAllowedImage, "Use a /public path such as /images/example.svg, or an https URL on the configured IMAGE_HOST")).max(8, "At most 8 images")),
   specs: z.string().transform((value, ctx) => {
     const out: { label: string; value: string }[] = [];
     for (const line of lines(value)) {

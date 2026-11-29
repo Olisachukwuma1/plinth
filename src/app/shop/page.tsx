@@ -4,7 +4,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { Pagination } from "@/components/shop/pagination";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { ShopFilters } from "@/components/shop/shop-filters";
-import { getCategories, listProducts } from "@/lib/products";
+import { CATEGORIES } from "@/lib/categories";
+import { listProducts } from "@/lib/products";
+import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { productListQuerySchema, type ProductListQuery } from "@/lib/validators/product";
 
@@ -24,7 +26,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const title = category ?? (q ? `Search: ${q}` : "Shop");
   return {
     title,
-    description: `Browse ${category ? category.toLowerCase() : "desk objects"} at Plinth, a demo store.`,
+    description: `Browse ${category ? category.toLowerCase() : "fresh produce"} on ${SITE_NAME}, a demo produce marketplace.`,
     alternates: { canonical: "/shop" },
     // Filtered and search views are not worth indexing separately.
     robots: q ? { index: false } : undefined,
@@ -33,17 +35,17 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 
 export default async function ShopPage({ searchParams }: { searchParams: SearchParams }) {
   const query = await parseQuery(searchParams);
-  const [result, categories] = await Promise.all([listProducts(query), getCategories()]);
+  const result = await listProducts(query);
 
   return (
     <section className="mx-auto max-w-(--container-max) px-(--space-gutter) py-12">
-      <h1 className="text-3xl font-semibold">Shop</h1>
+      <h1 className="text-3xl font-semibold">Fresh produce</h1>
       <p className="text-muted-foreground mt-2">
-        {result.total} {result.total === 1 ? "product" : "products"}
+        {result.total} {result.total === 1 ? "listing" : "listings"}
       </p>
 
       <div className="mt-6">
-        <ShopFilters query={query} categories={categories} />
+        <ShopFilters query={query} categories={[...CATEGORIES]} />
       </div>
 
       <div className="mt-8">
@@ -51,7 +53,8 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
           <ProductGrid products={result.items} />
         ) : (
           <div className="py-16 text-center">
-            <p className="font-medium">No products found.</p>
+            <p className="font-medium">No produce matches your filters.</p>
+            <p className="text-muted-foreground mt-1 text-sm">Try a different search or clear the filters.</p>
             <Link href="/shop" className={cn(buttonVariants({ variant: "outline" }), "mt-4")}>
               Clear filters
             </Link>

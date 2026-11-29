@@ -6,9 +6,9 @@ export default function NotFound() {
   return (
     <section className="mx-auto max-w-(--container-max) px-(--space-gutter) py-24 text-center">
       <h1 className="text-3xl font-semibold">Page not found</h1>
-      <p className="text-muted-foreground mt-2">That page does not exist.</p>
+      <p className="text-muted-foreground mt-2">We could not find that page. It may have been moved or picked.</p>
       <Link href="/" className={cn(buttonVariants(), "mt-6")}>
-        Go home
+        Back to the market
       </Link>
     </section>
   );

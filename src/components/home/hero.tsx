@@ -1,11 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { TAGLINE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const notes = [
-  { title: "Desk objects", text: "Small, well made things for the surface you work at." },
-  { title: "Demo checkout", text: "Stripe test mode. Nothing is charged or shipped." },
+  { title: "Fresh produce", text: "Listed by our team." },
+  { title: "Demo checkout", text: "Stripe test mode, nothing charged or shipped." },
   { title: "Full stack", text: "Next.js, MongoDB, Auth.js and Stripe, built end to end." },
 ];
 
@@ -19,19 +20,15 @@ export function Hero() {
       />
       <div className="mx-auto grid max-w-(--container-max) items-center gap-12 px-(--space-gutter) py-(--space-section) lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
         <div>
-          <p className="text-primary text-sm font-medium tracking-wide uppercase">
-            Demo store
-          </p>
-          <h1 className="mt-4 text-5xl leading-[1.02] font-semibold sm:text-6xl">
-            Objects for your desk.
-          </h1>
+          <p className="text-primary text-sm font-medium tracking-wide uppercase">Demo marketplace</p>
+          <h1 className="mt-4 text-5xl leading-[1.02] font-semibold sm:text-6xl">{TAGLINE}</h1>
           <p className="text-muted-foreground mt-6 max-w-prose text-lg">
-            Plinth is a portfolio shop for the small things that sit on a desk. Browse the
-            range, fill a cart and try the checkout. It is all test mode.
+            Our team lists fresh produce, you fill a cart and check out. This is a demo running in
+            Stripe test mode, so nothing is charged and nothing is shipped.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/shop" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-base")}>
-              Shop the range
+              Browse produce
               <ArrowRight data-icon="inline-end" />
             </Link>
             <Link

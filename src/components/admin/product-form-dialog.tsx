@@ -6,6 +6,7 @@ import {
   updateProductAction,
   type ProductFormState,
 } from "@/app/actions/admin-products";
+import { CATEGORIES } from "@/lib/categories";
 import type { ProductDTO } from "@/types";
 import { AdminDialog } from "./admin-shell";
 
@@ -33,7 +34,7 @@ export function ProductFormDialog({ product, onClose }: { product?: ProductDTO; 
 
   useEffect(() => { if (state.ok) onClose(); }, [state.ok, onClose]);
 
-  return <AdminDialog title={product ? "Edit product" : "New product"} wide onClose={onClose}>
+  return <AdminDialog title={product ? "Edit listing" : "New listing"} wide onClose={onClose}>
     <form action={action} className="gdx-form" noValidate>
       {product && <input type="hidden" name="id" value={product.id} />}
       {state.error && <p className="gdx-error" role="alert">{state.error}</p>}
@@ -51,7 +52,10 @@ export function ProductFormDialog({ product, onClose }: { product?: ProductDTO; 
           <input id="price" name="price" type="text" inputMode="decimal" defaultValue={product ? (product.priceCents / 100).toFixed(2) : ""} required {...bad("price")} />
         </Field>
         <Field name="category" label="Category" errors={err("category")}>
-          <input id="category" name="category" type="text" defaultValue={product?.category} required {...bad("category")} />
+          <select id="category" name="category" defaultValue={product?.category ?? ""} required {...bad("category")}>
+            <option value="" disabled>Choose a category</option>
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
         </Field>
         <Field name="stock" label="Stock" errors={err("stock")}>
           <input id="stock" name="stock" type="number" min={0} step={1} defaultValue={product?.stock ?? 0} required {...bad("stock")} />
@@ -66,10 +70,10 @@ export function ProductFormDialog({ product, onClose }: { product?: ProductDTO; 
       <Field name="specs" label="Specs" errors={err("specs")} hint='One per line as "Label: Value"'>
         <textarea id="specs" name="specs" defaultValue={product?.specs.map((s) => `${s.label}: ${s.value}`).join("\n")} {...bad("specs")} />
       </Field>
-      <label className="gdx-check"><input type="checkbox" name="featured" defaultChecked={product?.featured} /> Featured on the home page</label>
+      <label className="gdx-check"><input type="checkbox" name="featured" defaultChecked={product?.featured} /> Featured listing</label>
       <div className="gdx-actions">
         <button type="button" className="gd-secondary" onClick={onClose}>Cancel</button>
-        <button type="submit" className="gd-primary" disabled={pending}>{pending ? "Saving..." : product ? "Save changes" : "Create product"}</button>
+        <button type="submit" className="gd-primary" disabled={pending}>{pending ? "Saving..." : product ? "Save changes" : "Post listing"}</button>
       </div>
     </form>
   </AdminDialog>;

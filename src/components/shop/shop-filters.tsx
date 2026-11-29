@@ -36,7 +36,7 @@ export function ShopFilters({ query, categories }: { query: ProductListQuery; ca
       <form action="/shop" role="search" className="flex max-w-md gap-2">
         {query.category && <input type="hidden" name="category" value={query.category} />}
         {query.sort !== "featured" && <input type="hidden" name="sort" value={query.sort} />}
-        <Input type="search" name="q" defaultValue={query.q} placeholder="Search products" aria-label="Search products" />
+        <Input type="search" name="q" defaultValue={query.q} placeholder="Search produce" aria-label="Search produce" />
         <Button type="submit">Search</Button>
       </form>
 

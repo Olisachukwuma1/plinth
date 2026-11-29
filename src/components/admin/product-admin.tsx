@@ -22,7 +22,7 @@ function DeleteDialog({ product, onClose }: { product: ProductDTO; onClose: () =
     });
   }
 
-  return <AdminDialog title="Delete product" onClose={onClose}>
+  return <AdminDialog title="Delete listing" onClose={onClose}>
     <p>Delete <strong>{product.name}</strong>? Past orders keep their own copy of the name and price.</p>
     {error && <p className="gdx-error" role="alert">{error}</p>}
     <div className="gdx-actions">
@@ -41,18 +41,18 @@ export function ProductAdmin({ products }: { products: ProductDTO[] }) {
   const q = query.trim().toLowerCase();
   const shown = products.filter((p) => !q || `${p.name} ${p.category} ${p.slug}`.toLowerCase().includes(q));
 
-  return <AdminShell title="Products" description={`${products.length} products in the catalogue.`}
-    actions={<button type="button" className="gd-primary" onClick={() => setEditing("new")}><Plus aria-hidden="true" />New product</button>}>
+  return <AdminShell title="Produce listings" description={`${products.length} listings in the catalogue.`}
+    actions={<button type="button" className="gd-primary" onClick={() => setEditing("new")}><Plus aria-hidden="true" />New listing</button>}>
     <section className="gd-panel">
       <header className="gd-panel-head">
-        <div><h2>Catalogue</h2><p>Create, edit and delete products.</p></div>
+        <div><h2>Catalogue</h2><p>Post, edit and remove produce listings.</p></div>
         <label className="gd-search"><Search aria-hidden="true" />
-          <input type="search" placeholder="Search products" aria-label="Search products" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" placeholder="Search listings" aria-label="Search listings" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
       </header>
       <div className="gd-table-scroll">
         <table>
-          <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Price</th><th scope="col">Stock</th><th scope="col"><span className="gd-sr">Actions</span></th></tr></thead>
+          <thead><tr><th scope="col">Listing</th><th scope="col">Category</th><th scope="col">Price</th><th scope="col">Stock</th><th scope="col"><span className="gd-sr">Actions</span></th></tr></thead>
           <tbody>
             {shown.map((p) => <tr key={p.id}>
               <td><span className="gdx-name">{p.name}</span><span className="gdx-sub">/{p.slug}{p.featured ? " · featured" : ""}</span></td>
@@ -67,7 +67,7 @@ export function ProductAdmin({ products }: { products: ProductDTO[] }) {
           </tbody>
         </table>
       </div>
-      {shown.length === 0 && <p className="gd-empty" role="status">No matching products.</p>}
+      {shown.length === 0 && <p className="gd-empty" role="status">No matching listings.</p>}
     </section>
     {editing && <ProductFormDialog key={editing === "new" ? "new" : editing.id} product={editing === "new" ? undefined : editing} onClose={closeEdit} />}
     {deleting && <DeleteDialog product={deleting} onClose={() => setDeleting(null)} />}

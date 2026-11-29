@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { SITE_NAME } from "@/lib/site";
 import { siteUrl } from "@/lib/site-url";
 
 const globalForStripe = globalThis as typeof globalThis & { stripeClient?: Stripe };
@@ -10,7 +11,7 @@ export function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
   if (!key.startsWith("sk_test_")) {
-    throw new Error("Plinth runs in Stripe test mode only: use an sk_test_ key");
+    throw new Error(`${SITE_NAME} runs in Stripe test mode only: use an sk_test_ key`);
   }
   globalForStripe.stripeClient = new Stripe(key);
   return globalForStripe.stripeClient;

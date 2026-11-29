@@ -6,6 +6,7 @@ import { GoogleButton } from "@/components/auth/google-button";
 import { LoginForm } from "@/components/auth/login-form";
 import { auth } from "@/lib/auth";
 import { safeRedirect } from "@/lib/auth-guard";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
@@ -19,7 +20,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   return (
     <AuthCard
       title="Sign in"
-      description="Welcome back to Plinth."
+      description={`Welcome back to ${SITE_NAME}.`}
       footer={
         <>
           New here?{" "}

@@ -6,6 +6,8 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Box, CircleDollarSign, Clock3
 
 import Link from "next/link";
 
+import { SITE_NAME } from "@/lib/site";
+
 import type { OrderStatus } from "@/types";
 
 import { DASHBOARD_PERIODS, type ActivityRow, type DashboardData, type DashboardPeriod, type PeriodStats, type WorkItem } from "@/types/admin";
@@ -595,7 +597,7 @@ function GlassyDashboard({
   onThemeChange,
   backgroundImage = defaultBackground,
   backgroundCredit,
-  workspaceName = "Plinth Admin",
+  workspaceName = `${SITE_NAME} Admin`,
   panelFrost = 12,
   initialTheme = "light",
 }: GlassyDashboardProps) {
@@ -698,12 +700,12 @@ function GlassyDashboard({
   const changeTheme = (next: "light" | "dark") => { setTheme(next); onThemeChange?.(next); };
   const downloadReport = () => {
     const stats = data.periods[period];
-    saveCsv(`plinth-trends-${period.replace(" ", "-")}.csv`, [
+    saveCsv(`${SITE_NAME.toLowerCase()}-trends-${period.replace(" ", "-")}.csv`, [
       ["Day", "Revenue (USD)", "Refunds (USD)"],
       ...stats.days.map((label, index) => [label, (stats.revenue[index] / 100).toFixed(2), (stats.refundValue[index] / 100).toFixed(2)]),
     ]);
   };
-  const downloadWork = () => saveCsv("plinth-orders.csv", [
+  const downloadWork = () => saveCsv(`${SITE_NAME.toLowerCase()}-orders.csv`, [
     ["ID", "Order", "Customer", "Total (USD)", "Status", "Time"],
     ...work.map(item => [item.id, item.name, item.customer, (item.totalCents / 100).toFixed(2), cap(item.status), item.timestamp]),
   ]);

@@ -1,6 +1,6 @@
 # Plinth
 
-A portfolio ecommerce store for desk objects, built to show a real full-stack setup: catalogue, cart, accounts, Stripe Checkout, an order pipeline and an admin dashboard.
+A produce marketplace. The admin posts fresh produce listings (grains and beans, vegetables, fruit, tubers and roots, spices and herbs) and customers browse, fill a cart and check out. It is a portfolio project built to show a real full-stack setup: catalogue, cart, accounts, Stripe Checkout, an order pipeline and an admin dashboard.
 
 > **Demo store.** Stripe runs in **test mode only**. No real payments, no real orders.
 
@@ -28,7 +28,7 @@ _Placeholders: add images to `docs/screenshots/` and link them here._
 - **Accounts:** Auth.js v5 with email and password (bcrypt) and Google, JWT sessions carrying user id and role, a session-aware menu.
 - **Checkout:** Stripe Checkout in test mode, priced from the database, with a pending order created first and marked paid by a signed webhook.
 - **Orders:** confirmation page and order history with status badges (pending, paid, shipped, cancelled).
-- **Admin:** a glass-style dashboard with real revenue, orders, refunds and status data, an order board where paid orders are marked shipped, and product create, edit and delete.
+- **Admin:** a glass-style dashboard with real revenue, orders, refunds and status data, an order board where paid orders are marked shipped, and produce listing create, edit and delete.
 - **Quality:** Zod validation on every API route and server action, Vitest tests for money and the webhook, and a GitHub Actions pipeline.
 
 ## Architecture
@@ -100,7 +100,7 @@ Requirements: Node 22.12 or newer, and a MongoDB Atlas cluster (the webhook uses
 ```bash
 npm install
 cp .env.example .env.local     # fill in the values
-npm run seed                   # 12 products and the demo admin
+npm run seed                   # 12 produce listings and the demo admin
 npm run dev                    # http://localhost:3000
 ```
 
@@ -111,7 +111,7 @@ npm run dev                    # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest |
-| `npm run seed` | Seed products and the demo admin |
+| `npm run seed` | Seed produce listings and the demo admin |
 
 ### Testing payments locally
 

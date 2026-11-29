@@ -4,6 +4,7 @@ import { ArrowLeft, Moon, Sun } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { SITE_NAME } from "@/lib/site";
 import { dashboardStyles } from "@/components/ui/glassy-dashboard-styles";
 
 // Form controls in the dashboard's glass style, built from its own --gd-* tokens.
@@ -15,6 +16,10 @@ const formStyles = `
   padding: 9px 10px; font-size: 12px; font-weight: 550; min-block-size: 38px;
 }
 .gdx-field textarea { resize: vertical; min-block-size: 76px; }
+.gdx-field select { inline-size: 100%; border: 1px solid var(--gd-line); border-radius: 10px; background: var(--gd-inner); padding: 9px 10px; font-size: 12px; font-weight: 550; min-block-size: 38px; }
+.gdx-field select option { color: var(--gd-ink); background: var(--gd-surface); }
+.gdx-field select:focus-visible { outline: 2px solid var(--gd-focus); outline-offset: 1px; }
+.gdx-field select[aria-invalid="true"] { border-color: var(--gd-coral); }
 .gdx-field input:focus-visible, .gdx-field textarea:focus-visible { outline: 2px solid var(--gd-focus); outline-offset: 1px; }
 .gdx-field input[aria-invalid="true"], .gdx-field textarea[aria-invalid="true"] { border-color: var(--gd-coral); }
 .gdx-hint { color: var(--gd-muted); font-size: 10px; font-weight: 550; }
@@ -49,7 +54,7 @@ export function AdminShell({ title, description, actions, children }: {
     <div className="gd-surround">
       <header className="gd-top">
         <div className="gd-brand"><span className="gd-logo" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="m5 22 7.4-16h3.2L23 22h-4l-5-11.4L9 22H5Z" fill="currentColor"/><path d="M10 18h8l1.4 3h-10.8l1.4-3Z" fill="currentColor"/></svg></span>
-          <div><strong>Plinth Admin</strong><small>Products</small></div></div>
+          <div><strong>{`${SITE_NAME} Admin`}</strong><small>Listings</small></div></div>
         <div />
         <div className="gd-top-actions">
           <Link href="/admin" className="gd-icon-button" aria-label="Back to dashboard" title="Back to dashboard"><ArrowLeft aria-hidden="true" /></Link>

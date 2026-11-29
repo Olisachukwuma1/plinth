@@ -6,7 +6,7 @@
 
 /*
  * Design tokens.
- * Neutrals are warm-tinted (hue 75). The single accent is terracotta (hue 40)
+ * Neutrals are warm-tinted (hue 75). The single accent is a fresh green (hue 150)
  * and is exposed as --primary / --accent-brand. Change hue/chroma here only.
  */
 :root {
@@ -17,8 +17,8 @@
   --popover: oklch(1 0.002 75);
   --popover-foreground: oklch(0.2 0.01 60);
 
-  /* Accent (terracotta) */
-  --primary: oklch(0.55 0.15 40);
+  /* Accent (fresh green). Contrast vs white text: 5.4:1 */
+  --primary: oklch(0.5 0.13 150);
   --primary-foreground: oklch(0.985 0.004 75);
 
   --secondary: oklch(0.955 0.006 75);
@@ -30,7 +30,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.91 0.008 75);
   --input: oklch(0.91 0.008 75);
-  --ring: oklch(0.55 0.15 40);
+  --ring: oklch(0.5 0.13 150);
 
   /* Radius scale base */
   --radius: 0.5rem;
@@ -50,8 +50,9 @@
   --popover: oklch(0.21 0.01 60);
   --popover-foreground: oklch(0.96 0.005 75);
 
-  --primary: oklch(0.72 0.14 45);
-  --primary-foreground: oklch(0.18 0.01 60);
+  /* Contrast of dark text on this green: 8.6:1 */
+  --primary: oklch(0.74 0.16 150);
+  --primary-foreground: oklch(0.18 0.03 150);
 
   --secondary: oklch(0.26 0.01 60);
   --secondary-foreground: oklch(0.96 0.005 75);
@@ -62,7 +63,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.72 0.14 45);
+  --ring: oklch(0.74 0.16 150);
 }
 
 @theme inline {

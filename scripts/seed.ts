@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
+import type { Category } from "@/lib/categories";
 import { Product } from "@/models/product";
 import { User } from "@/models/user";
 
@@ -11,7 +12,7 @@ type SeedProduct = {
   slug: string;
   description: string;
   priceCents: number;
-  category: string;
+  category: Category;
   stock: number;
   rating: number;
   featured?: boolean;
@@ -19,42 +20,36 @@ type SeedProduct = {
 };
 
 const products: SeedProduct[] = [
-  { name: "Walnut Monitor Riser", slug: "walnut-monitor-riser", category: "Desk furniture", priceCents: 8900, stock: 24, rating: 4.7, featured: true,
-    description: "Solid walnut riser that lifts your screen to eye level and hides a keyboard underneath. Hand finished with hard wax oil.",
-    specs: [{ label: "Material", value: "American walnut" }, { label: "Width", value: "60 cm" }, { label: "Height", value: "10 cm" }] },
-  { name: "Oak Pen Tray", slug: "oak-pen-tray", category: "Organisers", priceCents: 2800, stock: 60, rating: 4.5,
-    description: "A shallow oak tray with a rounded groove that keeps pens, pencils and a stray eraser from rolling away.",
-    specs: [{ label: "Material", value: "White oak" }, { label: "Length", value: "22 cm" }] },
-  { name: "Brass Desk Lamp", slug: "brass-desk-lamp", category: "Lighting", priceCents: 12900, stock: 15, rating: 4.8, featured: true,
-    description: "A weighted brass lamp with a dimmable warm LED. The arm holds position without drifting.",
-    specs: [{ label: "Colour temperature", value: "2700 K" }, { label: "Finish", value: "Brushed brass" }, { label: "Power", value: "USB-C" }] },
-  { name: "Felt Desk Mat", slug: "felt-desk-mat", category: "Desk furniture", priceCents: 4500, stock: 80, rating: 4.4,
-    description: "A 4 mm wool felt mat that quiets typing and protects the surface. Sized to fit a keyboard and mouse.",
-    specs: [{ label: "Size", value: "80 x 40 cm" }, { label: "Thickness", value: "4 mm" }, { label: "Material", value: "Wool felt" }] },
-  { name: "Ceramic Plant Pot", slug: "ceramic-plant-pot", category: "Decor", priceCents: 2400, stock: 45, rating: 4.3,
-    description: "A small glazed pot with a drainage saucer, sized for a succulent or a cutting in water.",
-    specs: [{ label: "Diameter", value: "9 cm" }, { label: "Finish", value: "Matte glaze" }] },
-  { name: "Steel Pencil Sharpener", slug: "steel-pencil-sharpener", category: "Stationery", priceCents: 1800, stock: 120, rating: 4.6,
-    description: "A machined steel sharpener with a replaceable blade. It leaves a long, clean point.",
-    specs: [{ label: "Material", value: "Stainless steel" }, { label: "Blade", value: "Replaceable" }] },
-  { name: "Linen Cable Organiser", slug: "linen-cable-organiser", category: "Organisers", priceCents: 1900, stock: 70, rating: 4.1,
-    description: "A fold-over linen pouch with elastic loops that keeps chargers and cables untangled in a drawer or bag.",
-    specs: [{ label: "Material", value: "Washed linen" }, { label: "Size", value: "20 x 12 cm" }] },
-  { name: "Cork Notebook Cover", slug: "cork-notebook-cover", category: "Stationery", priceCents: 3200, stock: 50, rating: 4.2,
-    description: "A cork cover that fits an A5 notebook, with a pen loop and an elastic closure.",
-    specs: [{ label: "Fits", value: "A5 notebook" }, { label: "Material", value: "Natural cork" }] },
-  { name: "Aluminium Laptop Stand", slug: "aluminium-laptop-stand", category: "Desk furniture", priceCents: 6900, stock: 33, rating: 4.6, featured: true,
-    description: "A fold-flat laptop stand in anodised aluminium with three height settings and non-slip pads.",
-    specs: [{ label: "Material", value: "Anodised aluminium" }, { label: "Weight", value: "480 g" }, { label: "Heights", value: "3 settings" }] },
-  { name: "Marble Paperweight", slug: "marble-paperweight", category: "Decor", priceCents: 3400, stock: 28, rating: 4.5,
-    description: "A polished marble sphere that keeps loose paper in place and looks good doing it. Each one is slightly different.",
-    specs: [{ label: "Material", value: "Carrara marble" }, { label: "Diameter", value: "6 cm" }] },
-  { name: "Leather Desk Organiser", slug: "leather-desk-organiser", category: "Organisers", priceCents: 7400, stock: 18, rating: 4.7,
-    description: "Vegetable-tanned leather organiser with three compartments for phone, cards and keys.",
-    specs: [{ label: "Material", value: "Vegetable-tanned leather" }, { label: "Compartments", value: "3" }] },
-  { name: "Beech Headphone Stand", slug: "beech-headphone-stand", category: "Desk furniture", priceCents: 5400, stock: 0, rating: 4.4,
-    description: "A curved beech stand that cradles over-ear headphones without squashing the pads. Currently sold out.",
-    specs: [{ label: "Material", value: "Beech" }, { label: "Height", value: "24 cm" }] },
+  { name: "Brown Rice, 5 kg", slug: "brown-rice-5kg", category: "Grains & Beans", priceCents: 1800, stock: 60, rating: 4.6, featured: true,
+    description: "Whole-grain brown rice, milled gently so the bran stays on. Nutty, filling and good for batch cooking.", specs: [{ label: "Pack", value: "5 kg bag" }] },
+  { name: "Black-Eyed Beans, 2 kg", slug: "black-eyed-beans-2kg", category: "Grains & Beans", priceCents: 1100, stock: 80, rating: 4.4,
+    description: "Dried black-eyed beans with a creamy centre and quick soak time. Good for stews and salads.", specs: [{ label: "Pack", value: "2 kg bag" }] },
+  { name: "Roma Tomatoes, 1 kg", slug: "roma-tomatoes-1kg", category: "Vegetables", priceCents: 450, stock: 120, rating: 4.5, featured: true,
+    description: "Firm, meaty tomatoes picked ripe. Ideal for sauces, roasting and slicing.", specs: [{ label: "Pack", value: "1 kg" }] },
+  { name: "Spinach, bunch", slug: "spinach-bunch", category: "Vegetables", priceCents: 250, stock: 70, rating: 4.3,
+    description: "Tender spinach leaves cut the same morning. Wash well and use within a few days.", specs: [{ label: "Pack", value: "1 bunch" }] },
+  { name: "Red Bell Peppers, 500 g", slug: "red-bell-peppers-500g", category: "Vegetables", priceCents: 520, stock: 4, rating: 4.4,
+    description: "Sweet, thick-walled red peppers. Great raw, grilled or stuffed.", specs: [{ label: "Pack", value: "500 g" }] },
+  { name: "Sweet Mangoes, 1 kg", slug: "sweet-mangoes-1kg", category: "Fruits", priceCents: 700, stock: 90, rating: 4.8, featured: true,
+    description: "Juicy, fibre-free mangoes ripened on the tree. Eat fresh or blend.", specs: [{ label: "Pack", value: "1 kg" }] },
+  { name: "Pineapple, each", slug: "pineapple-each", category: "Fruits", priceCents: 400, stock: 0, rating: 4.5,
+    description: "A whole sweet pineapple. Currently sold out, check back after the next harvest.", specs: [{ label: "Pack", value: "1 piece" }] },
+  { name: "Ripe Plantains, bunch", slug: "ripe-plantains-bunch", category: "Fruits", priceCents: 600, stock: 40, rating: 4.4,
+    description: "A bunch of ripe plantains, soft and sweet for frying or baking.", specs: [{ label: "Pack", value: "1 bunch" }] },
+  { name: "White Yam, 2 kg", slug: "white-yam-2kg", category: "Tubers & Roots", priceCents: 900, stock: 50, rating: 4.5,
+    description: "Firm white yam with dry, starchy flesh. Boil, roast or pound.", specs: [{ label: "Pack", value: "2 kg" }] },
+  { name: "Sweet Potatoes, 2 kg", slug: "sweet-potatoes-2kg", category: "Tubers & Roots", priceCents: 800, stock: 65, rating: 4.6,
+    description: "Orange-fleshed sweet potatoes with a deep, honeyed flavour.", specs: [{ label: "Pack", value: "2 kg" }] },
+  { name: "Dried Ginger, 250 g", slug: "dried-ginger-250g", category: "Spices & Herbs", priceCents: 650, stock: 55, rating: 4.7,
+    description: "Sun-dried ginger slices with a sharp, warming heat. Grind or steep.", specs: [{ label: "Pack", value: "250 g" }] },
+  { name: "Fresh Basil, bunch", slug: "fresh-basil-bunch", category: "Spices & Herbs", priceCents: 300, stock: 3, rating: 4.4,
+    description: "Fragrant basil cut to order. Best used within two days.", specs: [{ label: "Pack", value: "1 bunch" }] },
+];
+
+// Slugs of earlier sample listings, removed so old demo data does not linger.
+const LEGACY_SLUGS = [
+  "walnut-monitor-riser", "oak-pen-tray", "brass-desk-lamp", "felt-desk-mat", "ceramic-plant-pot", "steel-pencil-sharpener",
+  "linen-cable-organiser", "cork-notebook-cover", "aluminium-laptop-stand", "marble-paperweight", "leather-desk-organiser", "beech-headphone-stand",
 ];
 
 async function main() {
@@ -64,6 +59,8 @@ async function main() {
   }
 
   await connectDB();
+
+  const removed = await Product.deleteMany({ slug: { $in: LEGACY_SLUGS } });
 
   // Upsert by slug / email so the script is safe to run repeatedly.
   await Product.bulkWrite(
@@ -78,7 +75,7 @@ async function main() {
     { upsert: true },
   );
 
-  console.log(`Seeded ${products.length} products and the demo admin (admin@plinth.demo).`);
+  console.log(`Seeded ${products.length} listings (removed ${removed.deletedCount} old samples) and the demo admin (admin@plinth.demo).`);
 }
 
 main()

@@ -1,6 +1,6 @@
 # Plinth
 
-Portfolio ecommerce store: a desk-objects shop built to show a real full-stack setup to employers. Deployed on Vercel, database on MongoDB Atlas, payments in Stripe test mode only.
+Portfolio ecommerce store: a produce marketplace where the admin posts produce listings and customers browse and buy them, built to show a real full-stack setup to employers. Deployed on Vercel, database on MongoDB Atlas, payments in Stripe test mode only.
 
 ## Stack
 
@@ -64,7 +64,7 @@ scripts/        seed.ts
 - `npm run lint`: ESLint
 - `npm run typecheck`: `tsc --noEmit`
 - test: not set up yet
-- `npm run seed`: seed products and the demo admin (needs `MONGODB_URI` and `SEED_ADMIN_PASSWORD` in `.env.local`)
+- `npm run seed`: seed produce listings and the demo admin (needs `MONGODB_URI` and `SEED_ADMIN_PASSWORD` in `.env.local`)
 
 ## Deployment
 

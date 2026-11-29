@@ -2,6 +2,7 @@
   "name": "plinth",
   "version": "0.1.0",
   "private": true,
+  "description": "Plinth: a demo produce marketplace built with Next.js, MongoDB, Auth.js and Stripe (test mode).",
   "engines": {
     "node": ">=22.12"
   },

@@ -97,7 +97,7 @@ Google does not accept wildcard redirect URIs, so sign-in with Google works on t
 
 ## 7. Run the seed once against Atlas
 
-Run this from your own machine. It writes the 12 products and the demo admin (`admin@plinth.demo`) to the database named in your connection string.
+Run this from your own machine. It writes the 12 produce listings and the demo admin (`admin@plinth.demo`) to the database named in your connection string.
 
 ```bash
 # macOS, Linux, Git Bash
@@ -113,12 +113,12 @@ $env:SEED_ADMIN_PASSWORD = "choose-a-password"
 npm run seed
 ```
 
-Expected output: `Seeded 12 products and the demo admin (admin@plinth.demo).`
+Expected output: `Seeded 12 listings (removed N old samples) and the demo admin (admin@plinth.demo).` The seed also deletes the earlier sample listings from before the rebrand, by slug.
 
 Notes:
 
 - Variables set in your shell take priority over `.env.local`, so this is safe even if `.env.local` points at a different database.
-- **Run it once.** Re-running resets the seeded products (price, stock and so on) to their original values and overwrites the admin password, so it undoes any edits made in `/admin/products`.
+- **Run it once.** Re-running resets the seeded listings (price, stock and so on) to their original values and overwrites the admin password, so it undoes any edits made to those listings in `/admin/products`.
 - Choose a password you are happy to share if the admin login is part of your public demo.
 
 ## 8. Test checkout
