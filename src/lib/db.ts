@@ -21,7 +21,12 @@ export async function connectDB(): Promise<typeof mongoose> {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set");
 
-  cache.promise ??= mongoose.connect(uri, { bufferCommands: false });
+  cache.promise ??= mongoose.connect(uri, {
+    bufferCommands: false,
+    // Each serverless instance keeps its own pool: keep it small so many instances stay under Atlas limits.
+    maxPoolSize: 5,
+    serverSelectionTimeoutMS: 5000,
+  });
   try {
     cache.conn = await cache.promise;
   } catch (err) {
