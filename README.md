@@ -1,36 +1,174 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Plinth
 
-## Getting Started
+A portfolio ecommerce store for desk objects, built to show a real full-stack setup: catalogue, cart, accounts, Stripe Checkout, an order pipeline and an admin dashboard.
 
-First, run the development server:
+> **Demo store.** Stripe runs in **test mode only**. No real payments, no real orders.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**Live demo:** `https://<your-domain>` _(placeholder: add the Vercel URL after deploying, see [DEPLOY.md](DEPLOY.md))_
+
+## Screenshots
+
+_Placeholders: add images to `docs/screenshots/` and link them here._
+
+| Screen | Image |
+| --- | --- |
+| Home | `docs/screenshots/home.png` |
+| Shop with filters | `docs/screenshots/shop.png` |
+| Product page | `docs/screenshots/product.png` |
+| Cart drawer with free-shipping bar | `docs/screenshots/cart.png` |
+| Stripe Checkout (test mode) | `docs/screenshots/checkout.png` |
+| Order history | `docs/screenshots/orders.png` |
+| Admin dashboard | `docs/screenshots/admin.png` |
+| Admin products | `docs/screenshots/admin-products.png` |
+
+## Features
+
+- **Catalogue:** server-rendered shop with search, category chips, sorting, pagination (all in the URL) and loading skeletons. Product pages with gallery, specs, stock state, related products, SEO metadata and structured data.
+- **Cart:** a Zustand cart that stores product IDs and quantities only. A drawer shows quantity controls and a free-shipping progress bar, and renders only values returned by the server.
+- **Accounts:** Auth.js v5 with email and password (bcrypt) and Google, JWT sessions carrying user id and role, a session-aware menu.
+- **Checkout:** Stripe Checkout in test mode, priced from the database, with a pending order created first and marked paid by a signed webhook.
+- **Orders:** confirmation page and order history with status badges (pending, paid, shipped, cancelled).
+- **Admin:** a glass-style dashboard with real revenue, orders, refunds and status data, an order board where paid orders are marked shipped, and product create, edit and delete.
+- **Quality:** Zod validation on every API route and server action, Vitest tests for money and the webhook, and a GitHub Actions pipeline.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[Pages and components]
+    Cart[(Zustand cart<br/>ids and qty only)]
+  end
+
+  subgraph Vercel["Next.js on Vercel"]
+    MW[Middleware<br/>/account and /admin gate]
+    Pages[Server components]
+    API[Route handlers<br/>/api/products, /api/cart/validate,<br/>/api/checkout, /api/health]
+    Actions[Server actions<br/>auth, admin]
+    Hook[/api/stripe/webhook/]
+  end
+
+  DB[(MongoDB Atlas)]
+  Stripe[Stripe Checkout<br/>test mode]
+
+  UI --> MW --> Pages
+  UI --> API
+  UI --> Actions
+  Cart -. ids and qty .-> API
+  Pages --> DB
+  API --> DB
+  Actions --> DB
+  API -- create session from DB prices --> Stripe
+  UI -- redirect to pay --> Stripe
+  Stripe -- signed event --> Hook
+  Hook -- mark paid and decrement stock<br/>in one transaction --> DB
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Checkout flow: the cart sends IDs and quantities to `/api/checkout`, which reads prices and stock from MongoDB, creates a `pending` order and a Stripe session, and returns the Stripe URL. After payment Stripe calls the webhook, which verifies the signature and in one transaction marks the order `paid` and decrements stock.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js 15 (App Router) with TypeScript in strict mode
+- Tailwind CSS v4 and shadcn/ui
+- MongoDB with Mongoose (MongoDB Atlas)
+- Auth.js v5 (credentials with bcrypt, and Google)
+- Stripe Checkout (test mode)
+- Zod for validation, Zustand for the cart
+- Vitest for tests, GitHub Actions for CI, Vercel for hosting
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` to `.env.local` and fill it in. Never commit real values.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `MONGODB_URI` | yes | MongoDB Atlas connection string |
+| `AUTH_SECRET` | yes | Signs session tokens (`npx auth secret`) |
+| `AUTH_TRUST_HOST` | no | Set to `true` behind a proxy (not needed on Vercel) |
+| `AUTH_GOOGLE_ID` | no | Google OAuth client ID. The Google button shows only when set |
+| `AUTH_GOOGLE_SECRET` | no | Google OAuth client secret |
+| `STRIPE_SECRET_KEY` | yes | Stripe **test** key (`sk_test_...`). Other keys are refused |
+| `STRIPE_WEBHOOK_SECRET` | yes | Webhook signing secret (`whsec_...`) |
+| `NEXT_PUBLIC_APP_URL` | yes | Public base URL, used for Stripe redirect URLs and metadata |
+| `SEED_ADMIN_PASSWORD` | for seeding | Password for the demo admin user |
+| `IMAGE_HOST` | no | Hostname allowed for remote product images |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Local setup
 
-## Deploy on Vercel
+Requirements: Node 22.12 or newer, and a MongoDB Atlas cluster (the webhook uses a transaction, which needs a replica set).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+cp .env.example .env.local     # fill in the values
+npm run seed                   # 12 products and the demo admin
+npm run dev                    # http://localhost:3000
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Vitest |
+| `npm run seed` | Seed products and the demo admin |
+
+### Testing payments locally
+
+1. Put your Stripe **test** secret key in `.env.local` as `STRIPE_SECRET_KEY`.
+2. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli), run `stripe login`, then forward events:
+
+   ```bash
+   stripe listen --forward-to localhost:3000/api/stripe/webhook
+   ```
+
+3. Copy the `whsec_...` secret it prints into `.env.local` as `STRIPE_WEBHOOK_SECRET`, then restart `npm run dev`.
+4. Sign in, add products to the cart and press **Checkout**.
+5. Pay with a test card below. You land on `/checkout/success`, and the order moves from **Pending** to **Paid** when the webhook arrives.
+
+### Stripe test cards
+
+Use any future expiry, any 3-digit CVC and any postal code.
+
+| Card number | Result |
+| --- | --- |
+| `4242 4242 4242 4242` | Succeeds |
+| `4000 0025 0000 3155` | Requires 3D Secure authentication |
+| `4000 0000 0000 9995` | Declined (insufficient funds) |
+
+### Demo admin login
+
+After `npm run seed`:
+
+- Email: `admin@plinth.demo`
+- Password: the value you set in `SEED_ADMIN_PASSWORD`
+
+The admin lives at `/admin` and `/admin/products`. For a public demo, set a password you are happy to share, since anyone who has it can use the admin.
+
+## Tests and CI
+
+`npm test` runs Vitest. The suite covers:
+
+- **Total calculation:** integer-cent maths and the free-shipping boundary.
+- **Cart validation:** client-supplied prices are stripped, prices come from the database, quantities are clamped to stock.
+- **Webhook idempotency:** a replayed event does not change the order or decrement stock again, and bad signatures are rejected.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, test and build on every push to `main` and every pull request.
+
+## Decisions
+
+**Money is stored as integer cents.** Floating point cannot represent most decimal prices exactly, so `0.1 + 0.2` style drift would leak into totals. Every price, total and shipping fee is an integer number of cents. Values are formatted as dollars only in the UI layer.
+
+**Prices are validated on the server.** The client sends product IDs and quantities and nothing else. `/api/cart/validate` and `/api/checkout` read prices and stock from MongoDB, and the Stripe session is built from those database values. The cart drawer displays only what the server returned, and Zod strips any extra fields the client adds. A tampered request cannot change what a customer is charged.
+
+**Webhooks are idempotent.** Stripe delivers events at least once, so the same event can arrive more than once. The handler verifies the signature against the raw body, then updates the order only if it is still `pending`, in the same transaction that decrements stock. A replay matches nothing and changes nothing. It also checks that the charged amount equals the order total. Failures return a 5xx so Stripe retries safely.
+
+**Roles are checked on the server.** Middleware gates `/account` and `/admin`, but it only runs a quick token check. Every protected page, route and server action re-checks authentication itself. Admin actions re-read the role from the database rather than trusting the JWT, so a demoted admin loses access immediately, and hiding a button is never treated as security.
+
+**Flat demo shipping.** Shipping is $8.00 below $120 and free at or above it. It is defined in one place (`src/lib/shipping.ts`) and used by the server and the cart UI.
+
+**Cancelled orders count as refunds.** The dashboard has no separate refund records, so cancelled orders are reported as refunds, and revenue counts paid and shipped orders by creation date.
+
+## Deployment
+
+See [DEPLOY.md](DEPLOY.md) for the exact Vercel, Stripe and Google OAuth steps.

@@ -64,7 +64,7 @@ scripts/        seed.ts
 - `npm run lint`: ESLint
 - `npm run typecheck`: `tsc --noEmit`
 - test: not set up yet
-- seed: not set up yet (`scripts/seed.ts` to be added)
+- `npm run seed`: seed products and the demo admin (needs `MONGODB_URI` and `SEED_ADMIN_PASSWORD` in `.env.local`)
 
 ## Deployment
 
