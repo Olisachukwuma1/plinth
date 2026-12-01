@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import type { Category } from "@/lib/categories";
 import { connectDB } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
+import { DEMO_ADMIN_EMAIL } from "@/lib/site";
 import { Product } from "@/models/product";
 import { User } from "@/models/user";
 import type { ProduceUnit } from "@/types";
@@ -131,12 +132,12 @@ async function main() {
   );
 
   await User.updateOne(
-    { email: "admin@plinth.demo" },
+    { email: DEMO_ADMIN_EMAIL },
     { $set: { name: "Demo Admin", role: "admin", passwordHash: await hashPassword(password) } },
     { upsert: true },
   );
 
-  console.log(`Seeded ${products.length} listings (removed ${removed.deletedCount} old samples) and the demo admin (admin@plinth.demo).`);
+  console.log(`Seeded ${products.length} listings (removed ${removed.deletedCount} old samples) and the demo admin (${DEMO_ADMIN_EMAIL}).`);
 }
 
 main()

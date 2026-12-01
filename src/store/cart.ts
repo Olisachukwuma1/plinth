@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { CART_STORAGE_KEY } from "@/lib/site";
 
 // The cart stores IDs and quantities only. Prices always come from the server.
 export interface CartItem {
@@ -44,7 +45,7 @@ export const useCartStore = create<CartState>()(
       clear: () => set({ items: [] }),
     }),
     {
-      name: "plinth-cart",
+      name: CART_STORAGE_KEY,
       partialize: (state) => ({ items: state.items }),
       // Hydrated manually on the client (see CartCount) to avoid SSR mismatches.
       skipHydration: true,

@@ -5,4 +5,4 @@ export const UPLOAD_CONTENT_TYPES = ["image/jpeg", "image/png", "image/webp"] as
 export const UPLOAD_ALLOWED_FORMATS = "jpg,png,webp";
 export const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 export const UPLOAD_MAX_FILES = 4;
-export const UPLOAD_FOLDER = "plinth/products";
+export { UPLOAD_FOLDER } from "@/lib/site";
