@@ -1,24 +1,22 @@
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { SITE_NAME } from "@/lib/site";
 import { CartButton } from "./cart-button";
+import { MobileNav } from "./mobile-nav";
+import { NAV_LINKS } from "./nav-links";
 import { UserMenu } from "./user-menu";
-
-const links = [
-  { href: "/shop", label: "Shop" },
-  { href: "/about", label: "About" },
-];
 
 export function Navbar() {
   return (
     <header className="bg-background/80 sticky top-0 z-50 border-b backdrop-blur">
-      <div className="mx-auto flex h-(--navbar-height) max-w-(--container-max) items-center justify-between px-(--space-gutter)">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="font-heading text-xl font-semibold tracking-tight">
+      <div className="mx-auto flex h-(--navbar-height) max-w-(--container-max) items-center justify-between gap-2 px-(--space-gutter)">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-8">
+          <MobileNav />
+          <Link href="/" className="font-heading truncate text-xl font-semibold tracking-tight">
             {SITE_NAME}
           </Link>
-          <nav aria-label="Main" className="flex items-center gap-6 text-sm">
-            {links.map((l) => (
+          <nav aria-label="Main" className="hidden items-center gap-6 text-sm sm:flex">
+            {NAV_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
@@ -29,7 +27,7 @@ export function Navbar() {
             ))}
           </nav>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
           <ThemeToggle />
           <UserMenu />
           <CartButton />

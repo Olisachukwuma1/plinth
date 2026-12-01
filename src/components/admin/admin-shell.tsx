@@ -33,6 +33,10 @@ const formStyles = `
 .gdx-field legend { padding: 0; margin-block-end: 5px; }
 .gdx-field input[type="date"] { inline-size: 100%; border: 1px solid var(--gd-line); border-radius: 10px; background: var(--gd-inner); padding: 9px 10px; font-size: 12px; font-weight: 550; min-block-size: 38px; }
 .gdx-field input[type="date"][aria-invalid="true"] { border-color: var(--gd-coral); }
+.gdx-skel { background: var(--gd-inner); animation: gdx-pulse 1.4s ease-in-out infinite; }
+.gdx-skel-line { block-size: 12px; border-radius: 6px; margin-block: 14px; }
+@keyframes gdx-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .gdx-skel { animation: none; } }
 .gdx-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
 .gdx-thumb { position: relative; inline-size: 76px; block-size: 76px; border-radius: 12px; overflow: hidden; border: 1px solid var(--gd-line); background: var(--gd-inner); }
 .gdx-thumb img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
