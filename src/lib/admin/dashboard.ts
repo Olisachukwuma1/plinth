@@ -87,7 +87,13 @@ type OrderRow = {
   createdAt: Date;
   items: { name: string; qty: number }[];
   user: { name?: string; email?: string } | null;
+  cancelReason?: string | null;
+  stripeRefundId?: string | null;
 };
+
+/** Orders cancelled because stock ran out are refunded: "refunded" once Stripe confirms, else "pending". */
+const refundState = (o: OrderRow): WorkItem["refund"] =>
+  o.status === "cancelled" && o.cancelReason === "out_of_stock" ? (o.stripeRefundId ? "refunded" : "pending") : null;
 
 const itemsSummary = (items: OrderRow["items"]) => {
   const text = items.map((i) => `${i.qty} x ${i.name}`).join(", ");
@@ -109,11 +115,12 @@ async function loadWork(): Promise<WorkItem[]> {
   return lanes.flat().map((o) => ({
     id: o._id.toString(),
     name: `Order #${shortId(o._id)}`,
-    description: itemsSummary(o.items),
+    description: (refundState(o) === "refunded" ? "Out of stock at payment. Refunded in full. " : refundState(o) === "pending" ? "Out of stock at payment. Refund pending. " : "") + itemsSummary(o.items),
     customer: o.user?.name ?? o.user?.email ?? "Deleted user",
     totalCents: o.totalCents,
     status: o.status,
     timestamp: stamp.format(o.createdAt),
+    refund: refundState(o),
   }));
 }
 
@@ -133,7 +140,7 @@ async function loadActivity(): Promise<{ rows: ActivityRow[]; lowStockCount: num
       id: `order-${o._id.toString()}`,
       event: `Order #${shortId(o._id)}`,
       source: "Order" as const,
-      status: cap(o.status),
+      status: refundState(o) === "refunded" ? "Refunded" : refundState(o) === "pending" ? "Refund pending" : cap(o.status),
       time: stamp.format(o.createdAt),
     })),
     ...lowStock.map((p) => ({

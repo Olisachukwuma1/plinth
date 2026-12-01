@@ -8,6 +8,8 @@ type OrderLean = {
   totalCents: number;
   shippingCents?: number | null;
   createdAt: Date;
+  cancelReason?: OrderDTO["cancelReason"] | null;
+  stripeRefundId?: string | null;
   items: { productId: { toString(): string }; name: string; priceCents: number; qty: number; unit?: OrderItem["unit"] | null; unitLabel?: string | null }[];
 };
 
@@ -18,6 +20,8 @@ function toDTO(o: OrderLean): OrderDTO {
     totalCents: o.totalCents,
     shippingCents: o.shippingCents ?? 0,
     createdAt: o.createdAt.toISOString(),
+    cancelReason: o.cancelReason ?? undefined,
+    refunded: Boolean(o.stripeRefundId),
     items: o.items.map((i) => ({
       productId: i.productId.toString(),
       name: i.name,

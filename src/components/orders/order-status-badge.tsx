@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import type { OrderStatus } from "@/types";
+import type { OrderCancelReason, OrderStatus } from "@/types";
 
 const STYLE: Record<OrderStatus, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
   pending: { label: "Pending", variant: "secondary" },
@@ -8,7 +8,16 @@ const STYLE: Record<OrderStatus, { label: string; variant: "default" | "secondar
   cancelled: { label: "Cancelled", variant: "destructive" },
 };
 
-export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  const { label, variant } = STYLE[status];
+/** Shows the refund state for orders that were cancelled because stock ran out. */
+export function OrderStatusBadge({ status, cancelReason, refunded }: {
+  status: OrderStatus;
+  cancelReason?: OrderCancelReason;
+  refunded?: boolean;
+}) {
+  const { variant } = STYLE[status];
+  let label = STYLE[status].label;
+  if (status === "cancelled" && cancelReason === "out_of_stock") {
+    label = refunded ? "Cancelled, refunded" : "Cancelled, refund pending";
+  }
   return <Badge variant={variant}>{label}</Badge>;
 }

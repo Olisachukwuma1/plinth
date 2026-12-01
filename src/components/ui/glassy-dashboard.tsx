@@ -282,11 +282,11 @@ function Metric({ title, icon, value, format, change, detail, tone }: MetricProp
 
 function Badge({ status }: { status: string }) {
   const color = status === "Paid" || status === "Shipped" ? "teal"
-    : status === "Cancelled" || status === "Low stock" || status === "Out of stock" ? "coral" : "ink";
+    : status === "Cancelled" || status === "Refunded" || status === "Refund pending" || status === "Low stock" || status === "Out of stock" ? "coral" : "ink";
   return <span className="gd-status" data-state={color}><i aria-hidden="true" />{status}</span>;
 }
 
-const activityStatuses = ["All statuses", "Paid", "Shipped", "Pending", "Cancelled", "Low stock", "Out of stock"];
+const activityStatuses = ["All statuses", "Paid", "Shipped", "Pending", "Cancelled", "Refunded", "Refund pending", "Low stock", "Out of stock"];
 
 function Activity({ rows }: { rows: ActivityRow[] }) {
   const [query, setQuery] = useState("");
@@ -776,7 +776,7 @@ function GlassyDashboard({
       </div>
     </Dialog>}
     {workItem && <Dialog key={workItem.id} title={workItem.name} close={close}>
-      <Badge status={cap(workItem.status)} />
+      <Badge status={workItem.refund === "refunded" ? "Refunded" : workItem.refund === "pending" ? "Refund pending" : cap(workItem.status)} />
       <p className="gd-work-dialog-description">{workItem.description}</p>
       <dl className="gd-work-facts">
         <div><dt>Customer</dt><dd>{workItem.customer}</dd></div>

@@ -23,15 +23,20 @@ export default async function CheckoutSuccessPage({ searchParams }: { searchPara
   if (!order) notFound();
 
   const pending = order.status === "pending";
+  const cancelled = order.status === "cancelled";
   return (
     <section className="mx-auto max-w-xl px-(--space-gutter) py-16">
       <ClearCart />
       {pending && <AutoRefresh />}
-      <h1 className="text-3xl font-semibold">{pending ? "Confirming your payment" : "Thank you for your order"}</h1>
+      <h1 className="text-3xl font-semibold">{pending ? "Confirming your payment" : cancelled ? "Your order was cancelled" : "Thank you for your order"}</h1>
       <p className="text-muted-foreground mt-2" role="status">
         {pending
           ? "Your payment went through on Stripe. We are waiting for confirmation, this usually takes a few seconds."
-          : "Test-mode payment received. Nothing will actually ship: this is a demo store."}
+          : cancelled
+            ? order.cancelReason === "out_of_stock"
+              ? "Sorry, an item sold out while you were paying, so your payment is being refunded in full (test mode)."
+              : "This order was cancelled and nothing was charged."
+            : "Test-mode payment received. Nothing will actually ship: this is a demo store."}
       </p>
       <ul className="mt-8">
         <OrderCard order={order} />

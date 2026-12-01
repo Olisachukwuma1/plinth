@@ -39,6 +39,8 @@ export interface WorkItem {
   totalCents: number;
   status: OrderStatus;
   timestamp: string;
+  /** For orders cancelled because stock ran out: whether the refund has gone through. */
+  refund: "refunded" | "pending" | null;
 }
 
 export interface ActivityRow {

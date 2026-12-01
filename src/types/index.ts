@@ -3,6 +3,10 @@ export type UserRole = "user" | "admin";
 export const ORDER_STATUSES = ["pending", "paid", "shipped", "cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+/** Why an order was cancelled. out_of_stock orders are refunded in full automatically. */
+export const ORDER_CANCEL_REASONS = ["out_of_stock", "expired"] as const;
+export type OrderCancelReason = (typeof ORDER_CANCEL_REASONS)[number];
+
 /** How a listing is sold. Price is per one unit, and stock counts units. */
 export const PRODUCE_UNITS = ["kg", "bag", "crate", "bunch", "piece"] as const;
 export type ProduceUnit = (typeof PRODUCE_UNITS)[number];
@@ -110,4 +114,7 @@ export interface OrderDTO {
   shippingCents: number;
   createdAt: string;
   items: OrderItem[];
+  cancelReason?: OrderCancelReason;
+  /** True once Stripe has confirmed a refund for this order. */
+  refunded: boolean;
 }
