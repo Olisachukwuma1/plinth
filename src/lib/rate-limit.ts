@@ -24,39 +24,51 @@ let redis: Redis | null | undefined; // undefined = not set up yet, null = not c
 const limiters = new Map<RuleName, Ratelimit>();
 let warned = false;
 
+/** One warning per process, in every environment (production included). Never an error. */
+function warnOnce(message: string) {
+  if (warned) return;
+  warned = true;
+  console.warn(message);
+}
+
+/**
+ * Rate limiting is optional. Without Upstash credentials, or if the client cannot be set up,
+ * this returns null and every check is skipped (fails open). It never throws.
+ */
 function getRedis(): Redis | null {
   if (redis !== undefined) return redis;
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
   if (!url || !token) {
-    if (!warned) {
-      warned = true;
-      const log = process.env.NODE_ENV === "production" ? console.error : console.warn;
-      log("Rate limiting is OFF: UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are not set.");
-    }
+    const missing = [!url && "UPSTASH_REDIS_REST_URL", !token && "UPSTASH_REDIS_REST_TOKEN"].filter(Boolean).join(" and ");
+    warnOnce(`Rate limiting is OFF (it is optional): ${missing} not set, so requests are not limited.`);
     redis = null;
     return null;
   }
-  redis = new Redis({ url, token });
+  try {
+    redis = new Redis({ url, token });
+  } catch (err) {
+    warnOnce(`Rate limiting is OFF: the Upstash settings could not be used (${err instanceof Error ? err.name : "unknown error"}).`);
+    redis = null;
+  }
   return redis;
 }
 
-/** Checks one key against one rule. Skips (allows) when Upstash is not configured. */
+/** Checks one key against one rule. Skips (allows) when Upstash is not configured or unreachable. */
 async function check(rule: RuleName, identifier: string): Promise<RateLimitResult> {
   const client = getRedis();
   if (!client) return { ok: true };
 
-  let limiter = limiters.get(rule);
-  if (!limiter) {
-    limiter = new Ratelimit({
-      redis: client,
-      limiter: Ratelimit.slidingWindow(RULES[rule].limit, RULES[rule].window),
-      prefix: `${SITE_SLUG}:rl:${rule}`,
-    });
-    limiters.set(rule, limiter);
-  }
-
   try {
+    let limiter = limiters.get(rule);
+    if (!limiter) {
+      limiter = new Ratelimit({
+        redis: client,
+        limiter: Ratelimit.slidingWindow(RULES[rule].limit, RULES[rule].window),
+        prefix: `${SITE_SLUG}:rl:${rule}`,
+      });
+      limiters.set(rule, limiter);
+    }
     const res = await limiter.limit(identifier);
     if (res.success) return { ok: true };
     return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil((res.reset - Date.now()) / 1000)) };

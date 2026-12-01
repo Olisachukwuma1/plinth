@@ -44,8 +44,8 @@ Add later, in step 5:
 | Name | Value |
 | --- | --- |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_...` from the Stripe webhook endpoint (step 5) |
-| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST URL, for rate limiting (see below) |
-| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token. Server only |
+| `UPSTASH_REDIS_REST_URL` | Optional. Upstash Redis REST URL, for rate limiting (see below) |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional. Upstash Redis REST token. Server only |
 | `CLOUDINARY_CLOUD_NAME` | Your Cloudinary cloud name (needed for admin image uploads) |
 | `CLOUDINARY_API_KEY` | Your Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Your Cloudinary API secret. Keep it server-side: it is never sent to the browser |
@@ -53,7 +53,7 @@ Add later, in step 5:
 
 You do not need `AUTH_TRUST_HOST` on Vercel. Do not set `SEED_ADMIN_PASSWORD` or `SEED_DEMO_PASSWORD` here: they are only used when you run the seed from your machine (step 6).
 
-**Rate limiting.** Create a free Redis database at [Upstash](https://upstash.com/), open its REST API section, and copy the URL and token into the two `UPSTASH_*` variables. Without them the app still works, but nothing is rate limited, and the server logs an error at startup in production.
+**Rate limiting is optional.** You can deploy without Upstash: leave both `UPSTASH_*` variables out and everything works, with sign-in, registration, cart validation, checkout and upload signing simply not rate limited. The server logs one warning ("Rate limiting is OFF (it is optional)...") the first time a limit would be checked, in production as well. This is not an error, and no request is ever blocked or failed because of it. To turn limiting on, create a free Redis database at [Upstash](https://upstash.com/), open its REST API section, copy the URL and token into the two variables, and redeploy. You need both: with only one set, limiting stays off and the warning names the missing one.
 
 If you do not know the final domain yet, deploy once with the default `*.vercel.app` domain, then set `NEXT_PUBLIC_APP_URL` to it and redeploy.
 
@@ -139,5 +139,6 @@ Notes:
 | Image upload says "Image uploads are not configured" | One of the three `CLOUDINARY_*` variables is missing in Vercel. Add it and redeploy |
 | Image upload says "Admin access required" | You are signed in as a customer. Sign in as the admin |
 | Image upload or an admin change says "read-only demo account" | You are signed in as the demo user, which can only look. Sign in as the admin |
-| Login or register says "Too many attempts", or an API call returns 429 | A rate limit was hit. Wait for the `Retry-After` time. If this happens to everyone, check that the Upstash variables belong to the same database |
+| Login or register says "Too many attempts", or an API call returns 429 | Rate limiting is on (Upstash is configured) and a limit was hit. Wait for the `Retry-After` time. If it happens to everyone, check that the Upstash variables belong to the same database, or remove them to turn limiting off |
+| Log says "Rate limiting is OFF" | Expected when the Upstash variables are not set. It is a warning, not a failure. Add both variables if you want limiting |
 | Cloudinary rejects the upload ("Invalid Signature") | The API key and secret do not belong to the same cloud name, or the server clock is far off. Re-copy all three values from the Cloudinary dashboard |

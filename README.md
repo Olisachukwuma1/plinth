@@ -30,7 +30,7 @@ _Placeholders: add images to `docs/screenshots/` and link them here._
 - **Checkout:** Stripe Checkout in test mode, priced from the database, with a pending order created first and marked paid by a signed webhook.
 - **Orders:** confirmation page and order history with status badges (pending, paid, shipped, cancelled).
 - **Admin:** a glass-style dashboard with real revenue, orders, refunds and status data, an order board where paid orders are marked shipped, and produce listing create, edit and delete, with image upload to Cloudinary (up to 4 images per listing, with previews).
-- **Safety:** rate limiting with Upstash Redis on sign-in, registration, cart validation, checkout and upload signing, and a read-only `demo` role so the admin area can be shown publicly without anyone being able to change anything.
+- **Safety:** optional rate limiting with Upstash Redis on sign-in, registration, cart validation, checkout and upload signing, and a read-only `demo` role so the admin area can be shown publicly without anyone being able to change anything.
 - **Quality:** Zod validation on every API route and server action, Vitest tests for money and the webhook, and a GitHub Actions pipeline.
 
 ## Architecture
@@ -92,8 +92,8 @@ Copy `.env.example` to `.env.local` and fill it in. Never commit real values.
 | `NEXT_PUBLIC_APP_URL` | yes | Public base URL, used for Stripe redirect URLs and metadata |
 | `SEED_ADMIN_PASSWORD` | for seeding | Password for the private admin account created by the seed. Keep it secret and never publish it |
 | `SEED_DEMO_PASSWORD` | no | Password for the public read-only demo user. Safe to share. If empty, the demo user is not created |
-| `UPSTASH_REDIS_REST_URL` | for rate limiting | Upstash Redis REST URL. If empty, rate limiting is skipped with a one-time warning |
-| `UPSTASH_REDIS_REST_TOKEN` | for rate limiting | Upstash Redis REST token. Server only |
+| `UPSTASH_REDIS_REST_URL` | no | Optional. Upstash Redis REST URL for rate limiting. If either Upstash variable is empty, limiting is off and the app logs one warning |
+| `UPSTASH_REDIS_REST_TOKEN` | no | Optional. Upstash Redis REST token. Server only |
 | `CLOUDINARY_CLOUD_NAME` | for uploads | Your Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | for uploads | Cloudinary API key (public, sent to the browser with each upload) |
 | `CLOUDINARY_API_SECRET` | for uploads | Cloudinary API secret. Server only: it signs uploads and never reaches the browser |
@@ -200,7 +200,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, test and build
 
 **The public demo is read-only, enforced on the server.** A `demo` role can view `/admin` and `/admin/products` but not change anything. Every mutation goes through one guard that re-reads the role from the database and refuses `demo`: server actions return a read-only error, and the upload-signing route returns 403. The interface hides the buttons and shows a banner, but that is only for clarity: the guard is what protects the data, and the tests call every action as `demo` to prove it. A stale token cannot help either, because the role is read from the database, not the JWT.
 
-**Abuse is rate limited, and fails open.** Sign-in and registration are limited per IP and per email (the email is hashed, so no personal data becomes a Redis key), and cart validation, checkout and upload signing are limited per IP or user. Over the limit, API routes answer 429 with a `Retry-After` header. Server actions cannot set HTTP headers, so the login and register forms get an error message with the wait instead. Without Upstash credentials limiting is skipped with a single warning (and an error-level log in production). If Redis is unreachable, requests are allowed rather than locking every customer out.
+**Abuse is rate limited, and fails open.** Sign-in and registration are limited per IP and per email (the email is hashed, so no personal data becomes a Redis key), and cart validation, checkout and upload signing are limited per IP or user. Over the limit, API routes answer 429 with a `Retry-After` header. Server actions cannot set HTTP headers, so the login and register forms get an error message with the wait instead. Upstash is optional. Without both credentials, in development and in production alike, limiting is simply off: every request is allowed, nothing returns 429, the app logs a single warning and carries on. The same happens if the Upstash settings are unusable or Redis is unreachable, so a missing or broken limiter can never lock customers out or turn a request into an error. The trade-off is that without it nothing slows down someone hammering the login or checkout, so add Upstash before a real launch.
 
 **Roles are checked on the server.** Middleware gates `/account` and `/admin`, but it only runs a quick token check. Every protected page, route and server action re-checks authentication itself. Admin actions re-read the role from the database rather than trusting the JWT, so a demoted admin loses access immediately, and hiding a button is never treated as security.
 
