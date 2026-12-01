@@ -210,6 +210,7 @@ export const dashboardStyles = `
 }
 .gd-view-head p { color: var(--gd-muted); font-size: 13px; margin-block-start: 8px; }
 .gd-view-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.gd-readonly { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 8px 14px; border: 1px solid var(--gd-rim); border-radius: 999px; background: var(--gd-raised); font-size: 11.5px; font-weight: 750; }
 .gd-period {
   display: inline-flex; align-items: center; padding: 3px; border-radius: 999px;
   border: 1px solid var(--gd-rim); background: var(--gd-inner);

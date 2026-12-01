@@ -55,10 +55,11 @@ const formStyles = `
 @media (max-width: 560px) { .gdx-grid { grid-template-columns: minmax(0, 1fr); } }
 `;
 
-export function AdminShell({ title, description, actions, children }: {
+export function AdminShell({ title, description, actions, readOnly = false, children }: {
   title: string;
   description: string;
   actions?: ReactNode;
+  readOnly?: boolean;
   children: ReactNode;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -91,6 +92,7 @@ export function AdminShell({ title, description, actions, children }: {
               <div><h1>{title}</h1><p>{description}</p></div>
               <div className="gd-view-actions">{actions}</div>
             </header>
+            {readOnly && <p className="gd-readonly" role="status">Read-only demo account: you can look around, but changes are disabled.</p>}
             {children}
           </div>
         </main>

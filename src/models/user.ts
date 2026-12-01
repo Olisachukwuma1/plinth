@@ -6,7 +6,7 @@ const userSchema = new Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     // Hidden from queries by default; select it explicitly when verifying a login.
     passwordHash: { type: String, select: false },
-    role: { type: String, enum: ["user", "admin"], default: "user", required: true },
+    role: { type: String, enum: ["user", "admin", "demo"], default: "user", required: true },
   },
   { timestamps: true },
 );

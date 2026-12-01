@@ -751,6 +751,7 @@ function GlassyDashboard({
                 </button>}
               </div>
             </header>
+            {data.readOnly && <p className="gd-readonly" role="status">Read-only demo account: you can look around, but changes are disabled.</p>}
             <div className="gd-content" ref={content} key={view} data-view={view}>
               {view === "command" && <CommandView period={period} open={selectView} data={data} />}
               {(view === "trends" || view === "metrics") && <AnalyticsView period={period} type={view} data={data} download={downloadReport} />}
@@ -784,7 +785,7 @@ function GlassyDashboard({
         <div><dt>Reference</dt><dd>#{workItem.id.slice(-8).toUpperCase()}</dd></div>
       </dl>
       {shipError && <p className="gd-empty" role="alert">{shipError}</p>}
-      {workItem.status === "paid" && <button type="button" className="gd-primary" onClick={() => void shipOrder(workItem)}>Mark shipped <Command aria-hidden="true" /></button>}
+      {workItem.status === "paid" && !data.readOnly && <button type="button" className="gd-primary" onClick={() => void shipOrder(workItem)}>Mark shipped <Command aria-hidden="true" /></button>}
     </Dialog>}
   </div>;
 }

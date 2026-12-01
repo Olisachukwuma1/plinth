@@ -23,3 +23,6 @@ export const UPLOAD_FOLDER = `${SITE_SLUG}/products`;
 
 /** Email of the private admin created by `npm run seed`. Not published in the docs. */
 export const DEMO_ADMIN_EMAIL = `admin@${SITE_SLUG}.demo`;
+
+/** Email of the public read-only demo user created by `npm run seed`. */
+export const DEMO_VIEWER_EMAIL = `demo@${SITE_SLUG}.demo`;

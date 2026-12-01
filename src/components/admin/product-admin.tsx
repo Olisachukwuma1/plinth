@@ -32,7 +32,7 @@ function DeleteDialog({ product, onClose }: { product: ProductDTO; onClose: () =
   </AdminDialog>;
 }
 
-export function ProductAdmin({ products }: { products: ProductDTO[] }) {
+export function ProductAdmin({ products, readOnly = false }: { products: ProductDTO[]; readOnly?: boolean }) {
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<ProductDTO | "new" | null>(null);
   const [deleting, setDeleting] = useState<ProductDTO | null>(null);
@@ -41,8 +41,8 @@ export function ProductAdmin({ products }: { products: ProductDTO[] }) {
   const q = query.trim().toLowerCase();
   const shown = products.filter((p) => !q || `${p.name} ${p.category} ${p.slug}`.toLowerCase().includes(q));
 
-  return <AdminShell title="Produce listings" description={`${products.length} listings in the catalogue.`}
-    actions={<button type="button" className="gd-primary" onClick={() => setEditing("new")}><Plus aria-hidden="true" />New listing</button>}>
+  return <AdminShell title="Produce listings" description={`${products.length} listings in the catalogue.`} readOnly={readOnly}
+    actions={readOnly ? null : <button type="button" className="gd-primary" onClick={() => setEditing("new")}><Plus aria-hidden="true" />New listing</button>}>
     <section className="gd-panel">
       <header className="gd-panel-head">
         <div><h2>Catalogue</h2><p>Post, edit and remove produce listings.</p></div>
@@ -59,10 +59,10 @@ export function ProductAdmin({ products }: { products: ProductDTO[] }) {
               <td>{p.category}</td>
               <td>{formatPrice(p.priceCents)} / {p.unit}</td>
               <td><span className="gd-status" data-state={p.stock === 0 ? "coral" : p.stock <= LOW_STOCK ? undefined : "teal"}><i aria-hidden="true" />{p.stock === 0 ? "Out of stock" : p.stock}</span></td>
-              <td><div className="gdx-row-actions">
+              <td>{!readOnly && <div className="gdx-row-actions">
                 <button type="button" className="gd-secondary" onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>Edit</button>
                 <button type="button" className="gd-secondary" onClick={() => setDeleting(p)} aria-label={`Delete ${p.name}`}>Delete</button>
-              </div></td>
+              </div>}</td>
             </tr>)}
           </tbody>
         </table>

@@ -6,6 +6,6 @@ export const metadata: Metadata = { title: "Admin products", robots: { index: fa
 
 export default async function AdminProductsPage() {
   // listAdminProducts re-checks the admin role in the database on every request.
-  const products = await listAdminProducts();
-  return <ProductAdmin products={products} />;
+  const { products, readOnly } = await listAdminProducts();
+  return <ProductAdmin products={products} readOnly={readOnly} />;
 }

@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth-guard";
+import { requireStaff } from "@/lib/auth-guard";
 import { connectDB } from "@/lib/db";
 import { Order } from "@/models/order";
 import { Product } from "@/models/product";
@@ -159,7 +159,7 @@ async function loadActivity(): Promise<{ rows: ActivityRow[]; lowStockCount: num
  * is safe to call from any server component or action.
  */
 export async function getDashboardData(): Promise<DashboardData> {
-  await requireAdmin("/admin");
+  const staff = await requireStaff("/admin");
   await connectDB();
 
   const now = new Date();
@@ -187,5 +187,5 @@ export async function getDashboardData(): Promise<DashboardData> {
     DASHBOARD_PERIODS.map((p) => [p, build(totals, todayMs, PERIOD_DAYS[p])]),
   ) as DashboardData["periods"];
 
-  return { periods, work, activity: activity.rows, lowStockCount: activity.lowStockCount };
+  return { periods, work, activity: activity.rows, lowStockCount: activity.lowStockCount, readOnly: staff.role === "demo" };
 }

@@ -1,4 +1,5 @@
-export type UserRole = "user" | "admin";
+/** "demo" can sign in and view the admin area, but every admin mutation is refused on the server. */
+export type UserRole = "user" | "admin" | "demo";
 
 export const ORDER_STATUSES = ["pending", "paid", "shipped", "cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];

@@ -15,7 +15,8 @@ export const authConfig = {
       const user = auth?.user;
       if (path.startsWith("/admin")) {
         if (!user) return false; // redirects to /login with callbackUrl
-        return user.role === "admin" ? true : Response.redirect(new URL("/", nextUrl));
+        // admin and demo may look; every mutation is refused again on the server.
+        return user.role === "admin" || user.role === "demo" ? true : Response.redirect(new URL("/", nextUrl));
       }
       if (path.startsWith("/account")) return !!user;
       return true;

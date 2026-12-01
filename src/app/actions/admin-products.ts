@@ -2,13 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth-guard";
+import { requireAdminMutation } from "@/lib/auth-guard";
 import { connectDB } from "@/lib/db";
 import { productFormSchema, productIdSchema, slugify } from "@/lib/validators/admin-product";
 import { Product } from "@/models/product";
 
 export interface ProductFormState {
   ok?: boolean;
+  /** True when the server refused the change because the account is read-only. */
+  forbidden?: boolean;
   error?: string;
   fieldErrors?: Record<string, string[] | undefined>;
 }
@@ -54,7 +56,8 @@ function toDoc(v: z.infer<typeof productFormSchema>) {
 }
 
 export async function createProductAction(_prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
-  await requireAdmin("/admin/products");
+  const guard = await requireAdminMutation("/admin/products");
+  if (!guard.ok) return { error: guard.error, forbidden: true };
   const parsed = parseForm(formData);
   if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
 
@@ -71,7 +74,8 @@ export async function createProductAction(_prev: ProductFormState, formData: For
 }
 
 export async function updateProductAction(_prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
-  await requireAdmin("/admin/products");
+  const guard = await requireAdminMutation("/admin/products");
+  if (!guard.ok) return { error: guard.error, forbidden: true };
   const id = productIdSchema.safeParse(text(formData, "id"));
   if (!id.success) return { error: "Invalid product id" };
   const parsed = parseForm(formData);
@@ -91,7 +95,8 @@ export async function updateProductAction(_prev: ProductFormState, formData: For
 }
 
 export async function deleteProductAction(productId: string): Promise<{ ok: boolean; error?: string }> {
-  await requireAdmin("/admin/products");
+  const guard = await requireAdminMutation("/admin/products");
+  if (!guard.ok) return { ok: false, error: guard.error };
   const id = productIdSchema.safeParse(productId);
   if (!id.success) return { ok: false, error: "Invalid product id" };
 

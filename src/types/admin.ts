@@ -56,4 +56,6 @@ export interface DashboardData {
   work: WorkItem[];
   activity: ActivityRow[];
   lowStockCount: number;
+  /** True for the demo account: the UI shows a banner and hides every action. The server refuses them anyway. */
+  readOnly: boolean;
 }

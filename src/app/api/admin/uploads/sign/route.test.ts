@@ -43,6 +43,14 @@ describe("POST /api/admin/uploads/sign", () => {
     expect(res.status).toBe(403);
   });
 
+  it("rejects the read-only demo user with 403 and the read-only message", async () => {
+    authMock.mockResolvedValue({ user: { id: "u1", role: "demo" } });
+    findById.mockResolvedValue({ role: "demo" });
+    const res = await POST(post(valid));
+    expect(res.status).toBe(403);
+    expect(String((await res.json()).error).toLowerCase()).toContain("read-only");
+  });
+
   it("re-checks the role in the database: a stale admin token is rejected", async () => {
     authMock.mockResolvedValue({ user: { id: "u1", role: "admin" } }); // the JWT still says admin
     findById.mockResolvedValue({ role: "user" }); // but the user was demoted
