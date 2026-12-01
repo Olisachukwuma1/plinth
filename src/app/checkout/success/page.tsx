@@ -7,14 +7,16 @@ import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth-guard";
 import { getUserOrderBySession } from "@/lib/orders";
 import { cn } from "@/lib/utils";
+import { checkoutSuccessQuerySchema } from "@/lib/validators/checkout";
 
 export const metadata: Metadata = { title: "Order confirmation", robots: { index: false } };
 
-type SearchParams = Promise<{ session_id?: string }>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function CheckoutSuccessPage({ searchParams }: { searchParams: SearchParams }) {
-  const { session_id } = await searchParams;
-  if (!session_id || !/^cs_[A-Za-z0-9_]+$/.test(session_id)) notFound();
+  const parsed = checkoutSuccessQuerySchema.safeParse(await searchParams);
+  if (!parsed.success) notFound();
+  const { session_id } = parsed.data;
 
   const user = await requireUser(`/checkout/success?session_id=${session_id}`);
   const order = await getUserOrderBySession(user.id, session_id);

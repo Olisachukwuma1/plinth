@@ -15,6 +15,6 @@ export async function GET() {
     return NextResponse.json({ status: "ok", db: "up" }, { headers: noStore });
   } catch (err) {
     console.error("Health check failed:", err instanceof Error ? err.message : "unknown");
-    return NextResponse.json({ status: "error", db: "down" }, { status: 503, headers: noStore });
+    return NextResponse.json({ error: "Database unavailable" }, { status: 503, headers: noStore });
   }
 }
