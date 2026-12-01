@@ -29,7 +29,7 @@ _Placeholders: add images to `docs/screenshots/` and link them here._
 - **Accounts:** Auth.js v5 with email and password (bcrypt), JWT sessions carrying user id and role, a session-aware menu.
 - **Checkout:** Stripe Checkout in test mode, priced from the database, with a pending order created first and marked paid by a signed webhook.
 - **Orders:** confirmation page and order history with status badges (pending, paid, shipped, cancelled).
-- **Admin:** a glass-style dashboard with real revenue, orders, refunds and status data, an order board where paid orders are marked shipped, and produce listing create, edit and delete.
+- **Admin:** a glass-style dashboard with real revenue, orders, refunds and status data, an order board where paid orders are marked shipped, and produce listing create, edit and delete, with image upload to Cloudinary (up to 4 images per listing, with previews).
 - **Quality:** Zod validation on every API route and server action, Vitest tests for money and the webhook, and a GitHub Actions pipeline.
 
 ## Architecture
@@ -90,7 +90,10 @@ Copy `.env.example` to `.env.local` and fill it in. Never commit real values.
 | `STRIPE_WEBHOOK_SECRET` | yes | Webhook signing secret (`whsec_...`) |
 | `NEXT_PUBLIC_APP_URL` | yes | Public base URL, used for Stripe redirect URLs and metadata |
 | `SEED_ADMIN_PASSWORD` | for seeding | Password for the demo admin user |
-| `IMAGE_HOST` | no | Hostname allowed for remote product images |
+| `CLOUDINARY_CLOUD_NAME` | for uploads | Your Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | for uploads | Cloudinary API key (public, sent to the browser with each upload) |
+| `CLOUDINARY_API_SECRET` | for uploads | Cloudinary API secret. Server only: it signs uploads and never reaches the browser |
+| `IMAGE_HOST` | no | One extra hostname allowed for remote product images. `res.cloudinary.com` is always allowed |
 
 ## Local setup
 
@@ -154,6 +157,14 @@ After `npm run seed`:
 
 The admin lives at `/admin` and `/admin/products`. For a public demo, set a password you are happy to share, since anyone who has it can use the admin.
 
+### Image uploads (Cloudinary)
+
+Uploading images is optional: without Cloudinary the form still accepts `/public` paths in its URL field.
+
+1. Create a free [Cloudinary](https://cloudinary.com/) account and copy the cloud name, API key and API secret from the dashboard.
+2. Put them in `.env.local` as `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`, then restart `npm run dev`.
+3. Open `/admin/products`, press **New listing** and use **Add** under *Upload images*. Pick up to 4 JPEG, PNG or WebP files of 5 MB or less. Previews appear straight away, and each image becomes an https URL saved on the listing.
+
 ## Tests and CI
 
 `npm test` runs Vitest. The suite covers:
@@ -174,7 +185,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, test and build
 
 **Roles are checked on the server.** Middleware gates `/account` and `/admin`, but it only runs a quick token check. Every protected page, route and server action re-checks authentication itself. Admin actions re-read the role from the database rather than trusting the JWT, so a demoted admin loses access immediately, and hiding a button is never treated as security.
 
-**Minimum order quantities are enforced on the server.** Some listings (wholesale bags, bulk roots) have a minimum order. The cart UI starts at the minimum, but the UI is only a convenience: `/api/cart/validate` flags any line below its minimum and turns `canCheckout` off, and `/api/checkout` rejects the request with a 422 before an order or Stripe session is created.
+**Uploads are signed on the server and go straight to Cloudinary.** The browser asks `POST /api/admin/uploads/sign` for a signature. That route re-checks in the database that the caller is an admin, validates the declared file type (JPEG, PNG, WebP) and size (5 MB) with Zod, and signs a fixed set of parameters (folder and allowed formats), so they cannot be changed client-side. The API secret never leaves the server, and files never touch the app's disk. The format limit is enforced by Cloudinary through the signed `allowed_formats`; the size is checked in the browser and in the signature request, but Cloudinary has no per-request size parameter, so the hard ceiling is your Cloudinary plan's own limit. Saving a listing only accepts image URLs from your own Cloudinary account.\n\n**Minimum order quantities are enforced on the server.** Some listings (wholesale bags, bulk roots) have a minimum order. The cart UI starts at the minimum, but the UI is only a convenience: `/api/cart/validate` flags any line below its minimum and turns `canCheckout` off, and `/api/checkout` rejects the request with a 422 before an order or Stripe session is created.
 
 **Flat demo shipping.** Shipping is $8.00 below $120 and free at or above it. It is defined in one place (`src/lib/shipping.ts`) and used by the server and the cart UI.
 

@@ -44,7 +44,10 @@ Add later, in step 5:
 | Name | Value |
 | --- | --- |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_...` from the Stripe webhook endpoint (step 5) |
-| `IMAGE_HOST` | Optional hostname for remote product images, for example `images.example.com` |
+| `CLOUDINARY_CLOUD_NAME` | Your Cloudinary cloud name (needed for admin image uploads) |
+| `CLOUDINARY_API_KEY` | Your Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Your Cloudinary API secret. Keep it server-side: it is never sent to the browser |
+| `IMAGE_HOST` | Optional extra hostname for remote product images, for example `images.example.com`. `res.cloudinary.com` is always allowed |
 
 You do not need `AUTH_TRUST_HOST` on Vercel. Do not set `SEED_ADMIN_PASSWORD` here: it is only used when you run the seed from your machine (step 6).
 
@@ -126,4 +129,7 @@ Notes:
 | Checkout sends you back to `localhost` | `NEXT_PUBLIC_APP_URL` is wrong or unset. Set it to `https://<domain>` and redeploy |
 | `/api/health` returns 503 | Atlas Network Access, wrong password, or a connection string without the database name |
 | Checkout fails with an `sk_test_` error | `STRIPE_SECRET_KEY` is a live key. Plinth only accepts test keys |
-| Remote product image is rejected | Set `IMAGE_HOST` to that hostname (no `https://`) and redeploy |
+| Remote product image is rejected | Cloudinary images from your own account are always accepted. For any other host, set `IMAGE_HOST` to that hostname (no `https://`) and redeploy |
+| Image upload says "Image uploads are not configured" | One of the three `CLOUDINARY_*` variables is missing in Vercel. Add it and redeploy |
+| Image upload says "Admin access required" | You are signed in as a customer. Sign in as the admin |
+| Cloudinary rejects the upload ("Invalid Signature") | The API key and secret do not belong to the same cloud name, or the server clock is far off. Re-copy all three values from the Cloudinary dashboard |

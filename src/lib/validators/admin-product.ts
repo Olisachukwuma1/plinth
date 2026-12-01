@@ -1,15 +1,17 @@
 import { z } from "zod";
 import { CATEGORIES } from "@/lib/categories";
+import { isCloudinaryUrl } from "@/lib/cloudinary";
 import { PRODUCE_UNITS } from "@/types";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Images must already live in /public: uploads are never written to disk.
 const LOCAL_IMAGE = /^\/[A-Za-z0-9_\-./]+$/;
 
-/** A /public path, or an https URL whose host is exactly the configured IMAGE_HOST. */
+/** A /public path, a Cloudinary URL from this account, or an https URL on the configured IMAGE_HOST. */
 export function isAllowedImage(value: string): boolean {
   if (value.includes("..")) return false;
   if (LOCAL_IMAGE.test(value)) return true;
+  if (isCloudinaryUrl(value)) return true;
   const host = process.env.IMAGE_HOST?.trim();
   if (!host) return false;
   try {
@@ -84,7 +86,7 @@ export const productFormSchema = z.object({
   images: z
     .string()
     .transform(lines)
-    .pipe(z.array(z.string().refine(isAllowedImage, "Use a /public path such as /images/example.svg, or an https URL on the configured IMAGE_HOST")).max(8, "At most 8 images")),
+    .pipe(z.array(z.string().refine(isAllowedImage, "Use a /public path, an uploaded Cloudinary image, or an https URL on the configured IMAGE_HOST")).max(4, "At most 4 images")),
   specs: z.string().transform((value, ctx) => {
     const out: { label: string; value: string }[] = [];
     for (const line of lines(value)) {

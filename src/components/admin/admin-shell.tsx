@@ -33,6 +33,17 @@ const formStyles = `
 .gdx-field legend { padding: 0; margin-block-end: 5px; }
 .gdx-field input[type="date"] { inline-size: 100%; border: 1px solid var(--gd-line); border-radius: 10px; background: var(--gd-inner); padding: 9px 10px; font-size: 12px; font-weight: 550; min-block-size: 38px; }
 .gdx-field input[type="date"][aria-invalid="true"] { border-color: var(--gd-coral); }
+.gdx-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.gdx-thumb { position: relative; inline-size: 76px; block-size: 76px; border-radius: 12px; overflow: hidden; border: 1px solid var(--gd-line); background: var(--gd-inner); }
+.gdx-thumb img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.gdx-thumb[data-state="uploading"] img { opacity: .5; }
+.gdx-thumb[data-state="error"] { border-color: var(--gd-coral); }
+.gdx-thumb button { position: absolute; inset: 3px 3px auto auto; inline-size: 22px; block-size: 22px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: var(--gd-raised); }
+.gdx-thumb button svg { width: 12px; height: 12px; }
+.gdx-thumb-note { position: absolute; inset: auto 0 0 0; padding: 2px; font-size: 9px; text-align: center; background: var(--gd-raised); }
+.gdx-add { display: grid; place-items: center; align-content: center; gap: 2px; inline-size: 76px; block-size: 76px; border: 1px dashed var(--gd-line); border-radius: 12px; font-size: 10px; font-weight: 750; cursor: pointer; }
+.gdx-add svg { width: 18px; height: 18px; }
+.gdx-add:hover { background: var(--gd-raised); }
 .gdx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .gdx-check { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
 .gdx-actions { display: flex; justify-content: flex-end; gap: 7px; margin-block-start: 4px; }

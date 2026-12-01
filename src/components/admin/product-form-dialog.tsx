@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import {
   createProductAction,
   updateProductAction,
@@ -8,7 +8,9 @@ import {
 } from "@/app/actions/admin-products";
 import { CATEGORIES } from "@/lib/categories";
 import { PRODUCE_UNITS, type ProductDTO } from "@/types";
+import { UPLOAD_MAX_FILES } from "@/lib/upload-constants";
 import { AdminDialog } from "./admin-shell";
+import { ImageUploader } from "./image-uploader";
 
 const initial: ProductFormState = {};
 
@@ -33,6 +35,15 @@ export function ProductFormDialog({ product, onClose }: { product?: ProductDTO; 
   const bad = (name: string) => ({ "aria-invalid": !!err(name), "aria-describedby": err(name) ? `${name}-error` : undefined });
 
   useEffect(() => { if (state.ok) onClose(); }, [state.ok, onClose]);
+
+  // The textarea is the single source of truth that the server action reads. Uploads add lines to it.
+  const [imageText, setImageText] = useState(product?.images.join("\n") ?? "/images/placeholder.svg");
+  const toLines = (text: string) => text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const imageLines = toLines(imageText);
+  const addImage = (url: string) =>
+    setImageText((t) => [...toLines(t).filter((l) => l !== "/images/placeholder.svg"), url].join("\n"));
+  const removeImage = (url: string) =>
+    setImageText((t) => toLines(t).filter((l) => l !== url).join("\n"));
 
   return <AdminDialog title={product ? "Edit listing" : "New listing"} wide onClose={onClose}>
     <form action={action} className="gdx-form" noValidate>
@@ -93,8 +104,9 @@ export function ProductFormDialog({ product, onClose }: { product?: ProductDTO; 
       </div>
       <label className="gdx-check"><input type="checkbox" name="organic" defaultChecked={product?.organic} /> Organic</label>
       <label className="gdx-check"><input type="checkbox" name="inSeason" defaultChecked={product?.inSeason ?? true} /> In season</label>
-      <Field name="images" label="Images" errors={err("images")} hint="One /public path per line, for example /images/placeholder.svg">
-        <textarea id="images" name="images" defaultValue={product?.images.join("\n") ?? "/images/placeholder.svg"} {...bad("images")} />
+      <ImageUploader urls={imageLines} max={UPLOAD_MAX_FILES} onAdd={addImage} onRemove={removeImage} />
+      <Field name="images" label="Image URLs (fallback)" errors={err("images")} hint="One per line: a /public path, or an https URL. Uploads above add lines here.">
+        <textarea id="images" name="images" value={imageText} onChange={(e) => setImageText(e.target.value)} {...bad("images")} />
       </Field>
       <Field name="specs" label="Specs" errors={err("specs")} hint='One per line as "Label: Value"'>
         <textarea id="specs" name="specs" defaultValue={product?.specs.map((s) => `${s.label}: ${s.value}`).join("\n")} {...bad("specs")} />
