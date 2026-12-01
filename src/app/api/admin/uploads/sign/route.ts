@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/api-guard";
-import { jsonError, serverError, validationError } from "@/lib/api";
+import { jsonError, serverError, tooManyRequests, validationError } from "@/lib/api";
 import { getCloudinaryConfig, signParams } from "@/lib/cloudinary";
+import { checkRateLimits } from "@/lib/rate-limit";
 import { UPLOAD_ALLOWED_FORMATS, UPLOAD_FOLDER } from "@/lib/upload-constants";
 import { uploadSignRequestSchema } from "@/lib/validators/upload";
 
@@ -16,6 +17,9 @@ export const runtime = "nodejs";
 export async function POST(req: NextRequest) {
   const guard = await requireAdminApi();
   if (!guard.ok) return guard.response;
+
+  const limited = await checkRateLimits([["uploadSign", `user:${guard.userId}`]]);
+  if (!limited.ok) return tooManyRequests(limited.retryAfterSeconds);
 
   let body: unknown;
   try {

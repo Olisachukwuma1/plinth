@@ -14,3 +14,11 @@ export function serverError(err: unknown) {
   console.error("API error:", err instanceof Error ? err.message : "unknown");
   return jsonError(500, "Internal server error");
 }
+
+/** 429 with a Retry-After header (seconds), for routes whose caller is over a rate limit. */
+export function tooManyRequests(retryAfterSeconds: number) {
+  return NextResponse.json(
+    { error: "Too many requests", details: { retryAfterSeconds } },
+    { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
+  );
+}
