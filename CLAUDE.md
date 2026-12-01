@@ -66,6 +66,7 @@ scripts/        seed.ts
 - `npm run typecheck`: `tsc --noEmit`
 - `npm test`: run the Vitest suite once (`vitest run`). Mongoose models and Stripe are mocked, so no database or keys are needed
 - `npm run seed`: seed produce listings, the admin and the read-only demo user (needs `MONGODB_URI` and `SEED_ADMIN_PASSWORD` in `.env.local`; `SEED_DEMO_PASSWORD` is optional)
+- `npm run seed:clear`: dry run that lists the seeded sample products; add `-- --confirm` to delete only those. Never deletes users or orders, and refuses to run without a database name in `MONGODB_URI`. Do not run `npm run seed` afterwards: it recreates the samples and resets the admin password
 
 ## Deployment
 

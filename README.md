@@ -125,6 +125,7 @@ npm run dev                    # http://localhost:3000
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest |
 | `npm run seed` | Seed produce listings, the admin account and the demo user |
+| `npm run seed:clear` | Dry run by default. With `--confirm`, delete only the seeded sample products |
 
 ### Testing payments locally
 
@@ -158,6 +159,23 @@ Use any future expiry, any 3-digit CVC and any postal code.
 - It **deletes the earlier sample listings** from before the produce rebrand, by slug, and nothing else.
 - It resets the passwords of the seeded admin and demo accounts to the current `SEED_ADMIN_PASSWORD` and `SEED_DEMO_PASSWORD`.
 - It never touches orders or other users.
+
+### Clearing the sample data
+
+To remove the sample produce before adding your own listings:
+
+```bash
+npm run seed:clear               # dry run: shows what would be deleted, deletes nothing
+npm run seed:clear -- --confirm  # actually deletes
+```
+
+The dry run prints the database name (never the connection string) and how many products, users and orders exist and how many would be deleted. Only `--confirm` deletes, and any other option is rejected.
+
+- It deletes **only the products the seed creates**, matched by exact slug against the lists in `scripts/seed-data.ts` (the current samples and the earlier ones). A listing you created in the admin has a different slug and is never touched.
+- It **never deletes users** (and treats `admin` and `demo` accounts as protected in any case) and **never touches orders**. Past orders keep their own copy of each item's name and price.
+- It **refuses to run** if `MONGODB_URI` is missing or has no database name. If your data is in the default `test` database, put `/test` in the connection string explicitly to clear it.
+
+> **After clearing, do not run `npm run seed` again.** The seed recreates the 14 sample products and also resets the admin and demo passwords to the current environment values. Create your own listings in `/admin/products` instead.
 
 ### Demo login (read-only)
 
