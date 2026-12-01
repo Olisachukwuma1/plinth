@@ -30,6 +30,7 @@ _Placeholders: add images to `docs/screenshots/` and link them here._
 - **Checkout:** Stripe Checkout in test mode, priced from the database, with a pending order created first and marked paid by a signed webhook.
 - **Orders:** confirmation page and order history with status badges (pending, paid, shipped, cancelled).
 - **Admin:** a glass-style dashboard with real revenue, orders, refunds and status data, an order board where paid orders are marked shipped, and produce listing create, edit and delete, with image upload to Cloudinary (up to 4 images per listing, with previews).
+- **Safety:** rate limiting with Upstash Redis on sign-in, registration, cart validation, checkout and upload signing, and a read-only `demo` role so the admin area can be shown publicly without anyone being able to change anything.
 - **Quality:** Zod validation on every API route and server action, Vitest tests for money and the webhook, and a GitHub Actions pipeline.
 
 ## Architecture
@@ -89,7 +90,10 @@ Copy `.env.example` to `.env.local` and fill it in. Never commit real values.
 | `STRIPE_SECRET_KEY` | yes | Stripe **test** key (`sk_test_...`). Other keys are refused |
 | `STRIPE_WEBHOOK_SECRET` | yes | Webhook signing secret (`whsec_...`) |
 | `NEXT_PUBLIC_APP_URL` | yes | Public base URL, used for Stripe redirect URLs and metadata |
-| `SEED_ADMIN_PASSWORD` | for seeding | Password for the demo admin user |
+| `SEED_ADMIN_PASSWORD` | for seeding | Password for the private admin account created by the seed. Keep it secret and never publish it |
+| `SEED_DEMO_PASSWORD` | no | Password for the public read-only demo user. Safe to share. If empty, the demo user is not created |
+| `UPSTASH_REDIS_REST_URL` | for rate limiting | Upstash Redis REST URL. If empty, rate limiting is skipped with a one-time warning |
+| `UPSTASH_REDIS_REST_TOKEN` | for rate limiting | Upstash Redis REST token. Server only |
 | `CLOUDINARY_CLOUD_NAME` | for uploads | Your Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | for uploads | Cloudinary API key (public, sent to the browser with each upload) |
 | `CLOUDINARY_API_SECRET` | for uploads | Cloudinary API secret. Server only: it signs uploads and never reaches the browser |
@@ -102,9 +106,16 @@ Requirements: Node 22.12 or newer, and a MongoDB Atlas cluster (the webhook uses
 ```bash
 npm install
 cp .env.example .env.local     # fill in the values
-npm run seed                   # 14 produce listings and the demo admin
+npm run seed                   # 14 produce listings, the admin and the demo user
 npm run dev                    # http://localhost:3000
 ```
+
+> **Warning: `MONGODB_URI` must include a database name.**
+> Put it after the host and before the `?`, for example
+> `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/plinth?retryWrites=true&w=majority`.
+> The string Atlas gives you often ends with `.net/?...` or `.net?...`, which has **no** database name. MongoDB then silently uses a database called `test`: the app, the seed and the seeded accounts all work, but everything lands in `test`, mixed with anything else stored there. Add `/plinth` (or any name you like) before running `npm run seed`. If you already seeded without a name, change the URI and seed again: the data in `test` is not moved.
+>
+> To confirm, the seed prints nothing about the database, but Atlas (Browse Collections) will show `users`, `products` and `orders` under the name you chose.
 
 | Command | What it does |
 | --- | --- |
@@ -113,7 +124,7 @@ npm run dev                    # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest |
-| `npm run seed` | Seed produce listings and the demo admin |
+| `npm run seed` | Seed produce listings, the admin account and the demo user |
 
 ### Testing payments locally
 
@@ -145,17 +156,19 @@ Use any future expiry, any 3-digit CVC and any postal code.
 - It **upserts the 14 seeded listings by slug**, so any change you made to those listings in `/admin/products` (price, stock, harvest date and so on) is reset. Listings you created yourself, with other slugs, are never touched.
 - It re-dates the harvest of each seeded listing to 0 to 9 days before the day you run it, so the demo always looks fresh.
 - It **deletes the earlier sample listings** from before the produce rebrand, by slug, and nothing else.
-- It resets the demo admin's password to the current `SEED_ADMIN_PASSWORD`.
+- It resets the passwords of the seeded admin and demo accounts to the current `SEED_ADMIN_PASSWORD` and `SEED_DEMO_PASSWORD`.
 - It never touches orders or other users.
 
-### Demo admin login
+### Demo login (read-only)
 
-After `npm run seed`:
+After `npm run seed` with `SEED_DEMO_PASSWORD` set:
 
-- Email: `admin@plinth.demo`
-- Password: the value you set in `SEED_ADMIN_PASSWORD`
+- Email: `demo@plinth.demo`
+- Password: the value you chose for `SEED_DEMO_PASSWORD`
 
-The admin lives at `/admin` and `/admin/products`. For a public demo, set a password you are happy to share, since anyone who has it can use the admin.
+This account can sign in and look around `/admin` and `/admin/products`, under a "Read-only demo account" banner. It cannot change anything: creating, editing and deleting listings, marking orders shipped and signing image uploads are all refused by the server with an error, not just hidden in the interface. That is why this password is safe to put in a portfolio.
+
+The store also has a private admin account that can make changes. Its password is `SEED_ADMIN_PASSWORD`, which you keep to yourself, so it is intentionally not documented here.
 
 ### Image uploads (Cloudinary)
 
@@ -183,13 +196,19 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, test and build
 
 **Webhooks are idempotent.** Stripe delivers events at least once, so the same event can arrive more than once. The handler verifies the signature against the raw body, then updates the order only if it is still `pending`, in the same transaction that decrements stock. A replay matches nothing and changes nothing. It also checks that the charged amount equals the order total. Failures return a 5xx so Stripe retries safely.
 
+**We never sell stock we do not have.** Checking stock when the cart is validated is not enough, because nothing is reserved: two buyers can both pay for the last unit. So the webhook decides at payment time. In one transaction it claims the order as paid and takes each item's stock with a conditional decrement (`stock >= qty`). If any item is short, the whole transaction rolls back, so no stock moves and the order never becomes paid. The order is then cancelled with the reason `out_of_stock`, and the payment is refunded in full through Stripe (test mode). Two orders racing for the last unit therefore end with exactly one fulfilled and one refunded, and stock never goes below zero. The refund uses a fixed Stripe idempotency key per order, and the order only moves from `pending` once, so a replayed event changes nothing. If the Stripe call fails the webhook returns an error, and Stripe's retry finishes the refund without creating a second one. Customers see "Cancelled, refunded" in their order history, and the admin dashboard shows the same state on the order board and activity table.
+
+**The public demo is read-only, enforced on the server.** A `demo` role can view `/admin` and `/admin/products` but not change anything. Every mutation goes through one guard that re-reads the role from the database and refuses `demo`: server actions return a read-only error, and the upload-signing route returns 403. The interface hides the buttons and shows a banner, but that is only for clarity: the guard is what protects the data, and the tests call every action as `demo` to prove it. A stale token cannot help either, because the role is read from the database, not the JWT.
+
+**Abuse is rate limited, and fails open.** Sign-in and registration are limited per IP and per email (the email is hashed, so no personal data becomes a Redis key), and cart validation, checkout and upload signing are limited per IP or user. Over the limit, API routes answer 429 with a `Retry-After` header. Server actions cannot set HTTP headers, so the login and register forms get an error message with the wait instead. Without Upstash credentials limiting is skipped with a single warning (and an error-level log in production). If Redis is unreachable, requests are allowed rather than locking every customer out.
+
 **Roles are checked on the server.** Middleware gates `/account` and `/admin`, but it only runs a quick token check. Every protected page, route and server action re-checks authentication itself. Admin actions re-read the role from the database rather than trusting the JWT, so a demoted admin loses access immediately, and hiding a button is never treated as security.
 
 **Uploads are signed on the server and go straight to Cloudinary.** The browser asks `POST /api/admin/uploads/sign` for a signature. That route re-checks in the database that the caller is an admin, validates the declared file type (JPEG, PNG, WebP) and size (5 MB) with Zod, and signs a fixed set of parameters (folder and allowed formats), so they cannot be changed client-side. The API secret never leaves the server, and files never touch the app's disk. The format limit is enforced by Cloudinary through the signed `allowed_formats`; the size is checked in the browser and in the signature request, but Cloudinary has no per-request size parameter, so the hard ceiling is your Cloudinary plan's own limit. Saving a listing only accepts image URLs from your own Cloudinary account.\n\n**Minimum order quantities are enforced on the server.** Some listings (wholesale bags, bulk roots) have a minimum order. The cart UI starts at the minimum, but the UI is only a convenience: `/api/cart/validate` flags any line below its minimum and turns `canCheckout` off, and `/api/checkout` rejects the request with a 422 before an order or Stripe session is created.
 
 **Flat demo shipping.** Shipping is $8.00 below $120 and free at or above it. It is defined in one place (`src/lib/shipping.ts`) and used by the server and the cart UI.
 
-**Cancelled orders count as refunds.** The dashboard has no separate refund records, so cancelled orders are reported as refunds, and revenue counts paid and shipped orders by creation date.
+**Cancelled orders count as refunds.** Cancelled orders are reported as refunds on the dashboard, and revenue counts paid and shipped orders by creation date. Orders that expired before payment are also cancelled, but they never charged anything and are not refunded.
 
 ## Deployment
 

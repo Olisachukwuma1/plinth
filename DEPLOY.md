@@ -44,12 +44,16 @@ Add later, in step 5:
 | Name | Value |
 | --- | --- |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_...` from the Stripe webhook endpoint (step 5) |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST URL, for rate limiting (see below) |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token. Server only |
 | `CLOUDINARY_CLOUD_NAME` | Your Cloudinary cloud name (needed for admin image uploads) |
 | `CLOUDINARY_API_KEY` | Your Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Your Cloudinary API secret. Keep it server-side: it is never sent to the browser |
 | `IMAGE_HOST` | Optional extra hostname for remote product images, for example `images.example.com`. `res.cloudinary.com` is always allowed |
 
-You do not need `AUTH_TRUST_HOST` on Vercel. Do not set `SEED_ADMIN_PASSWORD` here: it is only used when you run the seed from your machine (step 6).
+You do not need `AUTH_TRUST_HOST` on Vercel. Do not set `SEED_ADMIN_PASSWORD` or `SEED_DEMO_PASSWORD` here: they are only used when you run the seed from your machine (step 6).
+
+**Rate limiting.** Create a free Redis database at [Upstash](https://upstash.com/), open its REST API section, and copy the URL and token into the two `UPSTASH_*` variables. Without them the app still works, but nothing is rate limited, and the server logs an error at startup in production.
 
 If you do not know the final domain yet, deploy once with the default `*.vercel.app` domain, then set `NEXT_PUBLIC_APP_URL` to it and redeploy.
 
@@ -82,29 +86,31 @@ Each endpoint has its own secret. The secret printed by `stripe listen` is for l
 
 ## 6. Run the seed once against Atlas
 
-Run this from your own machine. It writes the 14 produce listings and the demo admin (`admin@plinth.demo`) to the database named in your connection string.
+Run this from your own machine. It writes the 14 produce listings, the private admin account and the read-only demo user (`demo@plinth.demo`) to the database named in your connection string.
 
 ```bash
 # macOS, Linux, Git Bash
 MONGODB_URI="mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/plinth?retryWrites=true&w=majority" \
-SEED_ADMIN_PASSWORD="choose-a-password" \
+SEED_ADMIN_PASSWORD="choose-a-private-password" \
+SEED_DEMO_PASSWORD="choose-a-shareable-password" \
 npm run seed
 ```
 
 ```powershell
 # Windows PowerShell
 $env:MONGODB_URI = "mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/plinth?retryWrites=true&w=majority"
-$env:SEED_ADMIN_PASSWORD = "choose-a-password"
+$env:SEED_ADMIN_PASSWORD = "choose-a-private-password"
+$env:SEED_DEMO_PASSWORD = "choose-a-shareable-password"
 npm run seed
 ```
 
-Expected output: `Seeded 14 listings (removed N old samples) and the demo admin (admin@plinth.demo).` The seed also deletes the earlier sample listings from before the rebrand, by slug.
+Expected output: `Seeded 14 listings (removed N old samples) and the admin account. Demo user ready (demo@plinth.demo).` The seed also deletes the earlier sample listings from before the rebrand, by slug.
 
 Notes:
 
 - Variables set in your shell take priority over `.env.local`, so this is safe even if `.env.local` points at a different database.
 - **Run it once.** Re-running resets the seeded listings (price, stock and so on) to their original values and overwrites the admin password, so it undoes any edits made to those listings in `/admin/products`.
-- Choose a password you are happy to share if the admin login is part of your public demo.
+- Keep `SEED_ADMIN_PASSWORD` private. `SEED_DEMO_PASSWORD` is the one you can share: that account is read-only. If you leave it empty, the demo user is skipped.
 
 ## 7. Test checkout
 
@@ -117,7 +123,7 @@ Notes:
    - Name, email, postal code and address: anything
 4. You return to `/checkout/success`. It may say **Confirming** for a few seconds, then the order shows **Paid**. The same order appears at `/account/orders`.
 5. In the Stripe Dashboard open the webhook endpoint and confirm the `checkout.session.completed` delivery shows `200`.
-6. Sign in at `/login` as `admin@plinth.demo`, open `/admin`, find the order on the order board and press **Mark shipped**.
+6. Sign in at `/login` as `demo@plinth.demo` and open `/admin`. You should see the "Read-only demo account" banner and no **Mark shipped** button, and the order appears on the order board. To try marking an order shipped, sign in with your private admin account instead.
 
 ## Troubleshooting
 
@@ -132,4 +138,6 @@ Notes:
 | Remote product image is rejected | Cloudinary images from your own account are always accepted. For any other host, set `IMAGE_HOST` to that hostname (no `https://`) and redeploy |
 | Image upload says "Image uploads are not configured" | One of the three `CLOUDINARY_*` variables is missing in Vercel. Add it and redeploy |
 | Image upload says "Admin access required" | You are signed in as a customer. Sign in as the admin |
+| Image upload or an admin change says "read-only demo account" | You are signed in as the demo user, which can only look. Sign in as the admin |
+| Login or register says "Too many attempts", or an API call returns 429 | A rate limit was hit. Wait for the `Retry-After` time. If this happens to everyone, check that the Upstash variables belong to the same database |
 | Cloudinary rejects the upload ("Invalid Signature") | The API key and secret do not belong to the same cloud name, or the server clock is far off. Re-copy all three values from the Cloudinary dashboard |

@@ -33,6 +33,7 @@ Portfolio ecommerce store: a produce marketplace where the admin posts produce l
 ### Code style
 - TypeScript strict. No `any` unless commented with a reason.
 - Small components and small functions. Split a component once it does more than one job or passes about 150 lines.
+  - Approved exception: `src/components/ui/glassy-dashboard.tsx` (about 800 lines) is the 21st.dev admin dashboard template, kept intact on purpose along with its own `--gd-*` palette and Manrope font. Its CSS lives in `glassy-dashboard-styles.ts`. Do not split or restyle it unless asked, and do not copy this exception to other files.
 - Server components by default. Add `"use client"` only where state, effects or browser APIs are needed.
 - Put shared types in `src/types`, Zod schemas next to the code that uses them or in `src/lib/validators`.
 - Cache the Mongoose connection on `globalThis` (serverless safe).
@@ -63,8 +64,8 @@ scripts/        seed.ts
 - `npm run build`: production build
 - `npm run lint`: ESLint
 - `npm run typecheck`: `tsc --noEmit`
-- test: not set up yet
-- `npm run seed`: seed produce listings and the demo admin (needs `MONGODB_URI` and `SEED_ADMIN_PASSWORD` in `.env.local`)
+- `npm test`: run the Vitest suite once (`vitest run`). Mongoose models and Stripe are mocked, so no database or keys are needed
+- `npm run seed`: seed produce listings, the admin and the read-only demo user (needs `MONGODB_URI` and `SEED_ADMIN_PASSWORD` in `.env.local`; `SEED_DEMO_PASSWORD` is optional)
 
 ## Deployment
 
