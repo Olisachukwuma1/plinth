@@ -108,8 +108,9 @@ const daysAgo = (days: number) => {
 
 async function main() {
   const password = process.env.SEED_ADMIN_PASSWORD;
-  if (!password || password.length < 8) {
-    throw new Error("Set SEED_ADMIN_PASSWORD (at least 8 characters) before seeding.");
+  // 8 to 72 characters: the login form rejects anything longer (bcrypt ignores bytes past 72).
+  if (!password || password.length < 8 || password.length > 72) {
+    throw new Error("Set SEED_ADMIN_PASSWORD (8 to 72 characters) before seeding.");
   }
 
   await connectDB();
