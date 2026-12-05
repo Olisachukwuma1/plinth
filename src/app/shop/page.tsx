@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
 import { Pagination } from "@/components/shop/pagination";
+import { ClearAllLink } from "@/components/shop/clear-all-link";
 import { ProductGrid } from "@/components/shop/product-grid";
-import { ShopFilters } from "@/components/shop/shop-filters";
+import { SearchBox } from "@/components/shop/search-box";
+import { ShopToolbar } from "@/components/shop/shop-toolbar";
 import { CATEGORIES } from "@/lib/categories";
 import { listProducts } from "@/lib/products";
 import { SITE_NAME } from "@/lib/site";
-import { cn } from "@/lib/utils";
 import { productListQuerySchema, type ProductListQuery } from "@/lib/validators/product";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -33,35 +32,43 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   };
 }
 
+/** Announced to screen readers only. There is deliberately no visible count on the page. */
+function resultsStatus(total: number, page: number, totalPages: number): string {
+  if (total === 0) return "No produce matches these filters.";
+  const results = `${total} ${total === 1 ? "result" : "results"}`;
+  return totalPages > 1 ? `${results}, page ${page} of ${totalPages}.` : `${results}.`;
+}
+
 export default async function ShopPage({ searchParams }: { searchParams: SearchParams }) {
   const query = await parseQuery(searchParams);
   const result = await listProducts(query);
 
   return (
-    <section className="mx-auto max-w-(--container-max) px-(--space-gutter) py-12">
-      <h1 className="text-3xl font-semibold">Fresh produce</h1>
-      <p className="text-muted-foreground mt-2">
-        {result.total} {result.total === 1 ? "listing" : "listings"}
-      </p>
+    <>
+      <section className="mx-auto max-w-(--container-max) px-(--space-gutter) pt-12 pb-6">
+        <h1 className="text-3xl font-semibold">Fresh produce</h1>
+        <p className="text-muted-foreground mt-2">Posted by our team, harvested close to the day you order.</p>
+        {/* On small screens the search sits here, full width. From 640px it lives in the sticky toolbar. */}
+        <SearchBox key={query.q ?? ""} query={query} className="mt-4 sm:hidden" />
+      </section>
 
-      <div className="mt-6">
-        <ShopFilters query={query} categories={[...CATEGORIES]} />
-      </div>
+      <ShopToolbar query={query} categories={CATEGORIES} />
 
-      <div className="mt-8">
+      <section className="mx-auto max-w-(--container-max) px-(--space-gutter) pt-6 pb-12">
+        <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {resultsStatus(result.total, result.page, result.totalPages)}
+        </p>
+
         {result.items.length > 0 ? (
           <ProductGrid products={result.items} />
         ) : (
           <div className="py-16 text-center">
-            <p className="font-medium">No produce matches your filters.</p>
-            <p className="text-muted-foreground mt-1 text-sm">Try a different search or clear the filters.</p>
-            <Link href="/shop" className={cn(buttonVariants({ variant: "outline" }), "mt-4")}>
-              Clear filters
-            </Link>
+            <p className="font-medium">No produce matches these filters</p>
+            <ClearAllLink query={query} variant="outline" className="mt-4" />
           </div>
         )}
         <Pagination query={query} totalPages={result.totalPages} />
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

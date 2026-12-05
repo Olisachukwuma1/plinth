@@ -1,22 +1,42 @@
 import { ProductGridSkeleton } from "@/components/shop/product-grid";
 import { Skeleton } from "@/components/ui/skeleton";
 
+// Mirrors the page: header, a toolbar band, then the grid at the same widths and spacing.
 export default function Loading() {
   return (
-    <section className="mx-auto max-w-(--container-max) px-(--space-gutter) py-12" aria-busy="true">
-      <h1 className="text-3xl font-semibold">Shop</h1>
-      <Skeleton className="mt-3 h-4 w-24" />
-      <div className="mt-6 space-y-4">
-        <Skeleton className="h-9 w-full max-w-md" />
-        <div className="flex gap-2">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-7 w-20 rounded-full" />
-          ))}
+    <div aria-busy="true">
+      <span className="sr-only" role="status">
+        Loading produce
+      </span>
+      <section className="mx-auto max-w-(--container-max) px-(--space-gutter) pt-12 pb-6">
+        <h1 className="text-3xl font-semibold">Fresh produce</h1>
+        <Skeleton className="mt-3 h-5 w-72 max-w-full" />
+        <Skeleton className="mt-4 h-10 w-full sm:hidden" />
+      </section>
+
+      <div className="border-b">
+        <div className="mx-auto max-w-(--container-max) px-(--space-gutter)">
+          <div className="hidden sm:block">
+            <div className="flex items-center gap-4 py-4">
+              <Skeleton className="h-10 flex-1" />
+              <Skeleton className="h-10 w-48" />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 border-t py-4">
+              {Array.from({ length: 8 }, (_, i) => (
+                <Skeleton key={i} className="h-8 w-24 rounded-full" />
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 py-3 sm:hidden">
+            <Skeleton className="h-11" />
+            <Skeleton className="h-11" />
+          </div>
         </div>
       </div>
-      <div className="mt-8">
+
+      <section className="mx-auto max-w-(--container-max) px-(--space-gutter) pt-6 pb-12">
         <ProductGridSkeleton />
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
